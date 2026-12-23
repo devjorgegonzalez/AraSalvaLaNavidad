@@ -24,7 +24,7 @@ const config: Phaser.Types.Core.GameConfig = {
   backgroundColor: "#080b12",
   scale: {
     mode: Phaser.Scale.FIT,
-    autoCenter: Phaser.Scale.CENTER_BOTH,
+    autoCenter: Phaser.Scale.NO_CENTER,
   },
   physics: {
     default: "arcade",
@@ -47,3 +47,11 @@ const config: Phaser.Types.Core.GameConfig = {
 
 const game = new Phaser.Game(config);
 (window as unknown as { __GAME__?: Phaser.Game }).__GAME__ = game;
+
+// Refresh Phaser scale cleanly on mobile orientation changes or PAD dock toggle
+const refreshScale = () => {
+  requestAnimationFrame(() => game.scale.refresh());
+};
+window.addEventListener("resize", refreshScale);
+window.addEventListener("orientationchange", () => setTimeout(refreshScale, 150));
+document.getElementById("btn-touch-toggle")?.addEventListener("click", () => setTimeout(refreshScale, 50));

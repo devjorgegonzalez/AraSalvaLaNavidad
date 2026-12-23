@@ -26,6 +26,7 @@
       body {
         width: 100%;
         height: 100%;
+        height: 100dvh;
         overflow: hidden;
         background: #080b12;
         font-family: "Chakra Petch", sans-serif;
@@ -35,17 +36,23 @@
         position: relative;
         width: 100vw;
         height: 100vh;
+        height: 100dvh;
         display: flex;
+        flex-direction: column;
         align-items: center;
         justify-content: center;
         background: radial-gradient(circle at center, #182236 0%, #070a10 100%);
+        padding-bottom: env(safe-area-inset-bottom, 0px);
       }
       #game-container {
+        position: relative;
+        flex: 1 1 auto;
+        min-height: 0;
         width: 100%;
-        height: 100%;
         display: flex;
         align-items: center;
         justify-content: center;
+        overflow: hidden;
       }
       canvas {
         display: block;
@@ -54,92 +61,12 @@
         border-radius: 6px;
         box-shadow: 0 12px 48px rgba(0, 0, 0, 0.85), 0 0 0 2px rgba(255, 202, 40, 0.25);
       }
-      /* Touch overlay controls for mobile/tablet */
-      #touch-controls {
-        display: none;
-        position: fixed;
-        inset: 0;
-        pointer-events: none;
-        z-index: 50;
-      }
-      #touch-controls.active {
-        display: block;
-      }
-      .touch-zone {
-        position: absolute;
-        bottom: 18px;
-        pointer-events: auto;
-      }
-      #dpad-zone {
-        left: 18px;
-        width: 156px;
-        height: 156px;
-      }
-      #action-zone {
-        right: 18px;
-        display: flex;
-        gap: 12px;
-        align-items: flex-end;
-      }
-      .t-btn {
-        background: rgba(14, 22, 36, 0.78);
-        border: 2px solid rgba(255, 213, 79, 0.8);
-        color: #ffe082;
-        font-family: "Chakra Petch", sans-serif;
-        font-weight: 700;
-        font-size: 13px;
-        border-radius: 50%;
-        width: 62px;
-        height: 62px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6);
-        touch-action: none;
-      }
-      .t-btn.pressed {
-        background: rgba(255, 193, 7, 0.9);
-        color: #111;
-        transform: scale(0.92);
-      }
-      .t-btn.btn-fire {
-        border-color: #4fc3f7;
-        color: #4fc3f7;
-        width: 70px;
-        height: 70px;
-      }
-      .t-btn.btn-bomb {
-        border-color: #ff5252;
-        color: #ff8a80;
-        width: 56px;
-        height: 56px;
-      }
-      .dpad-btn {
-        position: absolute;
-        width: 50px;
-        height: 50px;
-        border-radius: 12px;
-        background: rgba(14, 22, 36, 0.78);
-        border: 2px solid rgba(255, 255, 255, 0.55);
-        color: #fff;
-        font-size: 18px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        touch-action: none;
-      }
-      .dpad-btn.pressed {
-        background: rgba(255, 255, 255, 0.9);
-        color: #111;
-      }
-      #btn-up { left: 53px; top: 0; }
-      #btn-down { left: 53px; bottom: 0; }
-      #btn-left { left: 0; top: 53px; }
-      #btn-right { right: 0; top: 53px; }
+
+      /* Top utility buttons (SFX + PAD) */
       #mobile-top-bar {
         position: fixed;
-        top: 10px;
-        right: 12px;
+        top: calc(8px + env(safe-area-inset-top, 0px));
+        right: calc(10px + env(safe-area-inset-right, 0px));
         z-index: 60;
         display: flex;
         gap: 8px;
@@ -160,26 +87,196 @@
       .mini-ui-btn:hover {
         background: rgba(255, 213, 79, 0.25);
       }
+
+      /* Touch Controls Base */
+      #touch-controls {
+        display: none;
+        width: 100%;
+        z-index: 50;
+      }
+      #touch-controls.active {
+        display: flex;
+      }
+
+      .pad-hint {
+        display: none;
+        width: 100%;
+        text-align: center;
+        font-size: 11px;
+        color: rgba(255, 224, 130, 0.72);
+        letter-spacing: 0.4px;
+        padding-bottom: 6px;
+      }
+
+      .pad-row {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 10px 14px;
+      }
+
+      #dpad-zone {
+        position: relative;
+        width: 152px;
+        height: 152px;
+        flex: 0 0 auto;
+        pointer-events: auto;
+      }
+      #action-zone {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        flex: 0 0 auto;
+        pointer-events: auto;
+      }
+
+      .t-btn {
+        background: rgba(14, 22, 36, 0.86);
+        border: 2px solid rgba(255, 213, 79, 0.82);
+        color: #ffe082;
+        font-family: "Chakra Petch", sans-serif;
+        font-weight: 700;
+        font-size: 12px;
+        border-radius: 50%;
+        width: 58px;
+        height: 58px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6);
+        touch-action: none;
+      }
+      .t-btn.pressed {
+        background: rgba(255, 193, 7, 0.92);
+        color: #111;
+        transform: scale(0.92);
+      }
+      .t-btn.btn-fire {
+        border-color: #4fc3f7;
+        color: #4fc3f7;
+        width: 66px;
+        height: 66px;
+        font-size: 13px;
+      }
+      .t-btn.btn-bomb {
+        border-color: #ff5252;
+        color: #ff8a80;
+        width: 52px;
+        height: 52px;
+        font-size: 11px;
+      }
+      .dpad-btn {
+        position: absolute;
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+        background: rgba(14, 22, 36, 0.86);
+        border: 2px solid rgba(255, 255, 255, 0.55);
+        color: #fff;
+        font-size: 17px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        touch-action: none;
+      }
+      .dpad-btn.pressed {
+        background: rgba(255, 255, 255, 0.92);
+        color: #111;
+      }
+      #btn-up { left: 52px; top: 0; }
+      #btn-down { left: 52px; bottom: 0; }
+      #btn-left { left: 0; top: 52px; }
+      #btn-right { right: 0; top: 52px; }
+
+      /* PORTRAIT MODE (Handheld Console Dock BELOW the screen — ZERO overlap!) */
+      @media (orientation: portrait) {
+        #game-container {
+          padding-top: calc(44px + env(safe-area-inset-top, 0px));
+          align-items: center;
+        }
+        #touch-controls.active {
+          flex: 0 0 auto;
+          flex-direction: column;
+          background: linear-gradient(180deg, rgba(13, 20, 34, 0.96) 0%, #090e18 100%);
+          border-top: 2px solid rgba(255, 202, 40, 0.35);
+          padding: 10px 6px calc(14px + env(safe-area-inset-bottom, 0px));
+        }
+        .pad-hint {
+          display: block;
+        }
+      }
+
+      /* LANDSCAPE MODE (Compact translucent side controls tucked into lower corners) */
+      @media (orientation: landscape) {
+        #touch-controls.active {
+          position: fixed;
+          left: 0;
+          right: 0;
+          bottom: 0;
+          pointer-events: none;
+          padding-bottom: env(safe-area-inset-bottom, 4px);
+        }
+        .pad-row {
+          padding: 8px calc(14px + env(safe-area-inset-right, 0px)) 10px
+            calc(14px + env(safe-area-inset-left, 0px));
+          align-items: flex-end;
+        }
+        #dpad-zone,
+        #action-zone {
+          opacity: 0.62;
+        }
+        #dpad-zone {
+          width: 132px;
+          height: 132px;
+        }
+        .dpad-btn {
+          width: 42px;
+          height: 42px;
+          font-size: 15px;
+        }
+        #btn-up { left: 45px; top: 0; }
+        #btn-down { left: 45px; bottom: 0; }
+        #btn-left { left: 0; top: 45px; }
+        #btn-right { right: 0; top: 45px; }
+        .t-btn {
+          width: 52px;
+          height: 52px;
+          font-size: 11px;
+        }
+        .t-btn.btn-fire {
+          width: 60px;
+          height: 60px;
+        }
+        .t-btn.btn-bomb {
+          width: 46px;
+          height: 46px;
+          font-size: 10px;
+        }
+      }
     </style>
   </head>
   <body>
     <div id="game-wrapper">
-      <div id="game-container"></div>
       <div id="mobile-top-bar">
         <button id="btn-mute" class="mini-ui-btn" title="Silenciar / Activar Audio">🔊 SFX</button>
-        <button id="btn-touch-toggle" class="mini-ui-btn" title="Mostrar controles táctiles">🎮 PAD</button>
+        <button id="btn-touch-toggle" class="mini-ui-btn" title="Mostrar / ocultar controles táctiles">🎮 PAD</button>
       </div>
+      <div id="game-container"></div>
       <div id="touch-controls">
-        <div id="dpad-zone" class="touch-zone">
-          <button id="btn-up" class="dpad-btn">▲</button>
-          <button id="btn-down" class="dpad-btn">▼</button>
-          <button id="btn-left" class="dpad-btn">◀</button>
-          <button id="btn-right" class="dpad-btn">▶</button>
-        </div>
-        <div id="action-zone" class="touch-zone">
-          <button id="btn-bomb" class="t-btn btn-bomb">GLOBO</button>
-          <button id="btn-jump" class="t-btn">SALTO</button>
-          <button id="btn-fire" class="t-btn btn-fire">AGUA</button>
+        <div class="pad-hint">↻ Gira el teléfono en horizontal para pantalla más grande</div>
+        <div class="pad-row">
+          <div id="dpad-zone">
+            <button id="btn-up" class="dpad-btn" aria-label="Arriba">▲</button>
+            <button id="btn-down" class="dpad-btn" aria-label="Abajo">▼</button>
+            <button id="btn-left" class="dpad-btn" aria-label="Izquierda">◀</button>
+            <button id="btn-right" class="dpad-btn" aria-label="Derecha">▶</button>
+          </div>
+          <div id="action-zone">
+            <button id="btn-bomb" class="t-btn btn-bomb">GLOBO</button>
+            <button id="btn-jump" class="t-btn">SALTO</button>
+            <button id="btn-fire" class="t-btn btn-fire">AGUA</button>
+          </div>
         </div>
       </div>
     </div>
