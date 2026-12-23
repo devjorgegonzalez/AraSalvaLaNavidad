@@ -623,9 +623,10 @@ export class RunGunScene extends Phaser.Scene {
       defeated: false,
     };
 
-    this.physics.add.overlap(this.playerBullets, sprite, (bObj) => {
+    // IMPORTANT: Put single Sprite first and Group second so Phaser passes (bossSprite, bullet)!
+    this.physics.add.overlap(sprite, this.playerBullets, (_bossObj, bObj) => {
       const b = bObj as Phaser.Physics.Arcade.Sprite;
-      if (!this.boss || this.boss.defeated) return;
+      if (!this.boss || this.boss.defeated || !b || !b.active || b === sprite) return;
       if (b.getData("isBalloon")) {
         this.detonateBalloon(b);
       } else {
@@ -647,6 +648,7 @@ export class RunGunScene extends Phaser.Scene {
     if (!this.boss || this.boss.defeated) return;
     const bs = this.boss;
     const s = bs.sprite;
+    if (!s || !s.active || !s.body) return;
 
     // Smooth dramatic entrance into the right side of the boss arena
     if (!bs.entered) {

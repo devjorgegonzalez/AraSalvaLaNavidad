@@ -428,9 +428,10 @@ export class SleighScene extends Phaser.Scene {
       defeated: false,
     };
 
-    this.physics.add.overlap(this.playerBullets, sprite, (bObj) => {
+    // IMPORTANT: Put single Sprite first and Group second so Phaser passes (bossSprite, bullet)!
+    this.physics.add.overlap(sprite, this.playerBullets, (_bossObj, bObj) => {
       const b = bObj as Phaser.Physics.Arcade.Sprite;
-      if (!this.boss || this.boss.defeated) return;
+      if (!this.boss || this.boss.defeated || !b || !b.active || b === sprite) return;
       const dmg = Number(b.getData("dmg") ?? 1.5);
       spawnExplosion(this, b.x, b.y, false);
       b.destroy();
@@ -448,6 +449,7 @@ export class SleighScene extends Phaser.Scene {
     if (!this.boss || this.boss.defeated) return;
     const bs = this.boss;
     const s = bs.sprite;
+    if (!s || !s.active || !s.body) return;
 
     if (!bs.entered) {
       s.x -= delta * 0.52;
