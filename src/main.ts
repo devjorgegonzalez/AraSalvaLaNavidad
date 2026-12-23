@@ -45,4 +45,5 @@ const config: Phaser.Types.Core.GameConfig = {
   ],
 };
 
-new Phaser.Game(config);
+const game = new Phaser.Game(config);
+(window as unknown as { __GAME__?: Phaser.Game }).__GAME__ = game;

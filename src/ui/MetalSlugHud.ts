@@ -156,22 +156,22 @@ export class MetalSlugHud {
       .setOrigin(1, 0.5);
     this.container.add([this.levelText, this.creditText]);
 
-    // Boss HP Bar
+    // Boss HP Bar (positioned cleanly below top HUD so it's never clipped at the bottom edge)
     this.bossBarBg = scene.add
-      .rectangle(GAME_W / 2, GAME_H - 96, 960, 36, 0x0b101a, 0.92)
+      .rectangle(GAME_W / 2, 212, 860, 30, 0x0b101a, 0.92)
       .setStrokeStyle(4, 0xffca28)
       .setVisible(false);
     this.bossBarFill = scene.add
-      .rectangle(GAME_W / 2 - 472, GAME_H - 96, 944, 24, 0xe53935)
+      .rectangle(GAME_W / 2 - 422, 212, 844, 18, 0xe53935)
       .setOrigin(0, 0.5)
       .setVisible(false);
     this.bossNameText = scene.add
-      .text(GAME_W / 2, GAME_H - 144, "", {
+      .text(GAME_W / 2, 176, "", {
         fontFamily: FONT_ARCADE,
-        fontSize: "28px",
+        fontSize: "24px",
         color: "#ffca28",
         stroke: "#000000",
-        strokeThickness: 7,
+        strokeThickness: 6,
       })
       .setOrigin(0.5)
       .setVisible(false);
@@ -247,7 +247,7 @@ export class MetalSlugHud {
     this.bossBarBg.setVisible(true);
     this.bossBarFill.setVisible(true);
     this.bossNameText.setVisible(true).setText(`JEFE: ${name}`);
-    this.bossBarFill.width = Math.max(0, 944 * Phaser.Math.Clamp(ratio, 0, 1));
+    this.bossBarFill.width = Math.max(0, 844 * Phaser.Math.Clamp(ratio, 0, 1));
   }
 
   hideBossBar(): void {

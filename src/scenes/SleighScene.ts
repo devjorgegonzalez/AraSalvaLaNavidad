@@ -21,6 +21,8 @@ interface AirBossState {
   attackTimer: number;
   escortTimer: number;
   phase: number;
+  entered: boolean;
+  targetX: number;
   defeated: boolean;
 }
 
@@ -372,14 +374,14 @@ export class SleighScene extends Phaser.Scene {
 
       if (ai.kind === "plane") {
         body.setVelocityX(-480);
-        e.y = ai.baseY + Math.sin(ai.phase) * 116;
+        body.setVelocityY(Math.cos(ai.phase) * 340);
       } else {
         if (e.x > GAME_W - 500) {
           body.setVelocityX(-320);
         } else {
           body.setVelocityX(-124);
         }
-        e.y = ai.baseY + Math.cos(ai.phase * 0.8) * 84;
+        body.setVelocityY(-Math.sin(ai.phase * 0.8) * 210);
       }
 
       ai.shootTimer -= delta;
@@ -401,10 +403,16 @@ export class SleighScene extends Phaser.Scene {
     this.hud.showBanner("¡ATENCIÓN!", "JEFE FINAL: GRAN REY CAPIBARA", "#ff5252", 2200);
 
     const maxHp = 110;
-    const sprite = this.physics.add.sprite(GAME_W + 440, GAME_H / 2 + 20, "boss3_blimp").setDepth(27);
+    const targetX = GAME_W - 460;
+    const sprite = this.physics.add
+      .sprite(GAME_W + 220, GAME_H / 2 + 20, "boss3_blimp")
+      .setDepth(27)
+      .setVisible(true)
+      .setAlpha(1);
     const body = sprite.body as Phaser.Physics.Arcade.Body;
     body.setAllowGravity(false);
     body.setImmovable(true);
+    body.moves = false;
     body.setSize(520, 390);
     body.setOffset(90, 68);
 
@@ -415,15 +423,10 @@ export class SleighScene extends Phaser.Scene {
       attackTimer: 1600,
       escortTimer: 4500,
       phase: 0,
+      entered: false,
+      targetX,
       defeated: false,
     };
-
-    this.tweens.add({
-      targets: sprite,
-      x: GAME_W - 400,
-      duration: 1700,
-      ease: "Cubic.easeOut",
-    });
 
     this.physics.add.overlap(this.playerBullets, sprite, (bObj) => {
       const b = bObj as Phaser.Physics.Arcade.Sprite;
@@ -445,8 +448,18 @@ export class SleighScene extends Phaser.Scene {
     if (!this.boss || this.boss.defeated) return;
     const bs = this.boss;
     const s = bs.sprite;
-    bs.phase += delta * 0.0022;
-    s.y = GAME_H / 2 + 24 + Math.sin(bs.phase) * 192;
+
+    if (!bs.entered) {
+      s.x -= delta * 0.52;
+      if (s.x <= bs.targetX) {
+        s.x = bs.targetX;
+        bs.entered = true;
+      }
+    } else {
+      bs.phase += delta * 0.0022;
+      s.y = GAME_H / 2 + 24 + Math.sin(bs.phase) * 185;
+    }
+    (s.body as Phaser.Physics.Arcade.Body).updateFromGameObject();
 
     if (bs.hp < bs.maxHp * 0.5 && Math.random() < 0.1) {
       spawnExplosion(this, s.x + (Math.random() - 0.5) * 360, s.y + (Math.random() - 0.5) * 240, false);
@@ -486,7 +499,9 @@ export class SleighScene extends Phaser.Scene {
     this.boss.hp -= dmg;
     soundEngine.sfxHit();
     this.boss.sprite.setTintFill(0xffffff);
-    this.time.delayedCall(55, () => this.boss?.sprite.clearTint());
+    this.time.delayedCall(55, () => {
+      if (this.boss?.sprite?.active) this.boss.sprite.clearTint();
+    });
     this.hud.showBossBar(this.level.bossName, this.boss.hp / this.boss.maxHp);
 
     if (this.boss.hp <= 0) {

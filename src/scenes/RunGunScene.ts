@@ -25,6 +25,8 @@ interface BossState {
   attackTimer: number;
   subTimer: number;
   phase: number;
+  entered: boolean;
+  targetX: number;
   defeated: boolean;
 }
 
@@ -538,7 +540,7 @@ export class RunGunScene extends Phaser.Scene {
 
       if (ai.kind === "heli") {
         ai.phase += delta * 0.004;
-        e.y = ai.baseY + Math.sin(ai.phase) * 60;
+        body.setVelocityY(Math.cos(ai.phase) * 190);
         body.setVelocityX(dx < -400 ? -240 : dx > 400 ? 240 : -80);
         e.setFlipX(dx > 0);
       } else if (ai.kind === "skater") {
@@ -593,13 +595,19 @@ export class RunGunScene extends Phaser.Scene {
 
     const bossKey = this.level.id === 1 ? "boss1_boat" : "boss2_mech";
     const maxHp = this.level.id === 1 ? 65 : 85;
-    const spawnX = this.level.lengthPx + 340;
+    const spawnX = this.level.lengthPx + 180;
+    const targetX = this.level.lengthPx - 460;
     const spawnY = this.level.id === 1 ? this.level.groundY - 232 : this.level.groundY - 248;
 
-    const sprite = this.physics.add.sprite(spawnX, spawnY, bossKey).setDepth(26);
+    const sprite = this.physics.add
+      .sprite(spawnX, spawnY, bossKey)
+      .setDepth(26)
+      .setVisible(true)
+      .setAlpha(1);
     const body = sprite.body as Phaser.Physics.Arcade.Body;
     body.setAllowGravity(false);
     body.setImmovable(true);
+    body.moves = false;
     body.setSize(488, 372);
     body.setOffset(76, 88);
 
@@ -610,15 +618,10 @@ export class RunGunScene extends Phaser.Scene {
       attackTimer: 1600,
       subTimer: 3600,
       phase: 0,
+      entered: false,
+      targetX,
       defeated: false,
     };
-
-    this.tweens.add({
-      targets: sprite,
-      x: this.level.lengthPx - 360,
-      duration: 1500,
-      ease: "Cubic.easeOut",
-    });
 
     this.physics.add.overlap(this.playerBullets, sprite, (bObj) => {
       const b = bObj as Phaser.Physics.Arcade.Sprite;
@@ -644,14 +647,23 @@ export class RunGunScene extends Phaser.Scene {
     if (!this.boss || this.boss.defeated) return;
     const bs = this.boss;
     const s = bs.sprite;
-    bs.phase += delta * 0.0028;
 
-    if (this.level.id === 1) {
-      s.y = this.level.groundY - 236 + Math.sin(bs.phase * 1.4) * 32;
+    // Smooth dramatic entrance into the right side of the boss arena
+    if (!bs.entered) {
+      s.x -= delta * 0.5;
+      if (s.x <= bs.targetX) {
+        s.x = bs.targetX;
+        bs.entered = true;
+      }
     } else {
-      const baseX = this.level.lengthPx - 392;
-      s.x = baseX + Math.sin(bs.phase * 0.9) * 144;
+      bs.phase += delta * 0.0028;
+      if (this.level.id === 1) {
+        s.y = this.level.groundY - 236 + Math.sin(bs.phase * 1.4) * 28;
+      } else {
+        s.x = bs.targetX + Math.sin(bs.phase * 0.9) * 140;
+      }
     }
+    (s.body as Phaser.Physics.Arcade.Body).updateFromGameObject();
 
     if (bs.hp < bs.maxHp * 0.5 && Math.random() < 0.08) {
       spawnExplosion(this, s.x + (Math.random() - 0.5) * 260, s.y + (Math.random() - 0.5) * 180, false);
@@ -694,7 +706,9 @@ export class RunGunScene extends Phaser.Scene {
     this.boss.hp -= dmg;
     soundEngine.sfxHit();
     this.boss.sprite.setTintFill(0xffffff);
-    this.time.delayedCall(60, () => this.boss?.sprite.clearTint());
+    this.time.delayedCall(60, () => {
+      if (this.boss?.sprite?.active) this.boss.sprite.clearTint();
+    });
 
     this.hud.showBossBar(this.level.bossName, this.boss.hp / this.boss.maxHp);
 
