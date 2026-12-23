@@ -35,7 +35,6 @@ export class RunGunScene extends Phaser.Scene {
 
   private bgTile!: Phaser.GameObjects.TileSprite;
   private player!: Phaser.Physics.Arcade.Sprite;
-  private groundGroup!: Phaser.Physics.Arcade.StaticGroup;
   private crateGroup!: Phaser.Physics.Arcade.StaticGroup;
   private playerBullets!: Phaser.Physics.Arcade.Group;
   private enemyBullets!: Phaser.Physics.Arcade.Group;
@@ -81,7 +80,8 @@ export class RunGunScene extends Phaser.Scene {
 
   create(): void {
     const worldW = this.level.lengthPx;
-    this.physics.world.setBounds(0, 0, worldW, GAME_H);
+    // Lock physics floor directly to level.groundY so NOTHING can ever fall out of the map!
+    this.physics.world.setBounds(0, 0, worldW, this.level.groundY);
     this.cameras.main.setBounds(0, 0, worldW, GAME_H);
 
     // Native 1920x1080 seamless panorama + safety tileScale lock so it can NEVER repeat vertically!
@@ -110,14 +110,12 @@ export class RunGunScene extends Phaser.Scene {
       this.snowParticles.push(flake);
     }
 
-    // 1080p Ground tiles (256x168)
-    this.groundGroup = this.physics.add.staticGroup();
+    // Visual Ground TileSprite spanning the full level cleanly (no segmented tile collider seams!)
     const groundKey = this.level.id === 1 ? "ground_l1" : "ground_l2";
-    for (let x = 128; x < worldW + 256; x += 256) {
-      const tile = this.groundGroup.create(x, this.level.groundY + 84, groundKey) as Phaser.Physics.Arcade.Sprite;
-      tile.setDepth(10);
-      tile.refreshBody();
-    }
+    this.add
+      .tileSprite(0, this.level.groundY, worldW, GAME_H - this.level.groundY + 16, groundKey)
+      .setOrigin(0, 0)
+      .setDepth(10);
 
     // Decorative sandbags
     const sandbagXs = [1160, 2680, 4240, 5880, 7440, 8680];
@@ -135,7 +133,7 @@ export class RunGunScene extends Phaser.Scene {
       { x: 8120, drop: "weapon_w" },
     ];
     for (const c of crateSpots) {
-      const crate = this.crateGroup.create(c.x, this.level.groundY - 68, "prop_crate") as Phaser.Physics.Arcade.Sprite;
+      const crate = this.crateGroup.create(c.x, this.level.groundY - 74, "prop_crate") as Phaser.Physics.Arcade.Sprite;
       crate.setDepth(15);
       crate.setData("hp", 3);
       crate.setData("drop", c.drop);
@@ -143,37 +141,39 @@ export class RunGunScene extends Phaser.Scene {
     }
 
     // Rescuable Santa Elves
-    this.elves = this.physics.add.group({ allowGravity: true });
+    this.elves = this.physics.add.group({ allowGravity: true, collideWorldBounds: true });
     const elfSpots: Array<{ x: number; drop: PickupData["kind"] }> = [
       { x: 2280, drop: "weapon_w" },
       { x: 5480, drop: "weapon_b" },
       { x: 7760, drop: "pandejamon" },
     ];
     for (const e of elfSpots) {
-      const elf = this.elves.create(e.x, this.level.groundY - 92, "elf_tied") as Phaser.Physics.Arcade.Sprite;
+      const elf = this.elves.create(e.x, this.level.groundY - 84, "elf_tied") as Phaser.Physics.Arcade.Sprite;
       elf.setDepth(20);
+      elf.setCollideWorldBounds(true);
       elf.setData("rescued", false);
       elf.setData("drop", e.drop);
-      elf.body?.setSize(112, 140);
+      elf.body?.setSize(112, 148);
+      elf.body?.setOffset(28, 20);
     }
 
     this.playerBullets = this.physics.add.group({ allowGravity: false });
     this.enemyBullets = this.physics.add.group({ allowGravity: false });
     this.enemies = this.physics.add.group({ allowGravity: true });
-    this.pickups = this.physics.add.group({ allowGravity: true });
+    this.pickups = this.physics.add.group({ allowGravity: true, collideWorldBounds: true });
 
-    // Player (Ara 240x240 Full HD 1080p!)
-    this.player = this.physics.add.sprite(260, this.level.groundY - 128, "ara_idle").setDepth(30);
+    // Player (Ara uniform 260x260 bottom-aligned sprite with ONE FIXED hitbox — ZERO glitch/tunneling!)
+    this.player = this.physics.add
+      .sprite(260, this.level.groundY, "ara_idle")
+      .setOrigin(0.5, 1)
+      .setDepth(30);
     this.player.setCollideWorldBounds(true);
-    this.player.body?.setSize(100, 194);
-    this.player.body?.setOffset(70, 46);
+    const pBody = this.player.body as Phaser.Physics.Arcade.Body;
+    pBody.setSize(92, 192);
+    pBody.setOffset(84, 68); // 68 + 192 = 260 (exact bottom of ALL 6 uniform Ara frames)
 
-    // Collisions
-    this.physics.add.collider(this.player, this.groundGroup);
+    // Collisions (world bottom = groundY acts as rock-solid floor!)
     this.physics.add.collider(this.player, this.crateGroup);
-    this.physics.add.collider(this.enemies, this.groundGroup);
-    this.physics.add.collider(this.elves, this.groundGroup);
-    this.physics.add.collider(this.pickups, this.groundGroup);
 
     this.physics.add.overlap(this.playerBullets, this.crateGroup, (bObj, cObj) => {
       this.hitCrate(bObj as Phaser.Physics.Arcade.Sprite, cObj as Phaser.Physics.Arcade.Sprite);
@@ -181,16 +181,6 @@ export class RunGunScene extends Phaser.Scene {
 
     this.physics.add.overlap(this.playerBullets, this.enemies, (bObj, eObj) => {
       this.hitEnemy(bObj as Phaser.Physics.Arcade.Sprite, eObj as Phaser.Physics.Arcade.Sprite);
-    });
-
-    this.physics.add.collider(this.playerBullets, this.groundGroup, (bObj) => {
-      const b = bObj as Phaser.Physics.Arcade.Sprite;
-      if (b.getData("isBalloon")) {
-        this.detonateBalloon(b);
-      } else {
-        spawnWaterSplash(this, b.x, b.y, false);
-        b.destroy();
-      }
     });
 
     this.physics.add.overlap(this.player, this.elves, (_p, elfObj) => {
@@ -287,7 +277,21 @@ export class RunGunScene extends Phaser.Scene {
 
   private updatePlayer(ctrl: ReturnType<InputManager["poll"]>): void {
     const body = this.player.body as Phaser.Physics.Arcade.Body;
-    const onGround = body.blocked.down || body.touching.down;
+
+    // Hard safety clamp so Ara can NEVER leave the map vertically or horizontally
+    if (this.player.y > this.level.groundY) {
+      this.player.y = this.level.groundY;
+      if (body.velocity.y > 0) body.setVelocityY(0);
+    }
+    const minX = this.bossTriggered ? this.level.lengthPx - GAME_W + 70 : 60;
+    const maxX = this.level.lengthPx - 60;
+    if (this.player.x < minX) this.player.x = minX;
+    if (this.player.x > maxX) this.player.x = maxX;
+
+    const onGround =
+      body.blocked.down ||
+      body.touching.down ||
+      (this.player.y >= this.level.groundY - 2 && body.velocity.y >= 0);
 
     this.isCrouching = onGround && ctrl.down;
     this.isAimingUp = ctrl.up && !this.isCrouching;
@@ -305,42 +309,28 @@ export class RunGunScene extends Phaser.Scene {
       body.setVelocityX(0);
     }
 
-    if (this.bossTriggered) {
-      const minX = this.level.lengthPx - GAME_W + 84;
-      if (this.player.x < minX) this.player.x = minX;
-    }
-
     if (ctrl.jumpJustPressed && onGround) {
       body.setVelocityY(-1370);
       soundEngine.sfxJump();
     }
 
+    // Switch ONLY texture/animation (NEVER resize or re-offset hitbox mid-frame!)
     if (!onGround) {
       this.player.anims.stop();
-      this.player.setTexture("ara_jump");
-      body.setSize(100, 176);
-      body.setOffset(70, 54);
+      if (this.player.texture.key !== "ara_jump") this.player.setTexture("ara_jump");
     } else if (this.isCrouching) {
       this.player.anims.stop();
-      this.player.setTexture("ara_crouch");
-      body.setSize(112, 134);
-      body.setOffset(64, 62);
+      if (this.player.texture.key !== "ara_crouch") this.player.setTexture("ara_crouch");
     } else if (this.isAimingUp) {
       this.player.anims.stop();
-      this.player.setTexture("ara_aim_up");
-      body.setSize(100, 194);
-      body.setOffset(70, 62);
+      if (this.player.texture.key !== "ara_aim_up") this.player.setTexture("ara_aim_up");
     } else if (Math.abs(body.velocity.x) > 30) {
       if (!this.player.anims.isPlaying || this.player.anims.currentAnim?.key !== "ara_run") {
         this.player.play("ara_run", true);
       }
-      body.setSize(100, 194);
-      body.setOffset(70, 46);
     } else {
       this.player.anims.stop();
-      this.player.setTexture("ara_idle");
-      body.setSize(100, 194);
-      body.setOffset(70, 46);
+      if (this.player.texture.key !== "ara_idle") this.player.setTexture("ara_idle");
     }
 
     const wantsFire = gameState.weapon === "machinegun" ? ctrl.fire : ctrl.fireJustPressed || ctrl.fire;
@@ -355,12 +345,13 @@ export class RunGunScene extends Phaser.Scene {
 
   private firePrimaryWeapon(): void {
     const weapon = gameState.weapon;
-    const ox = this.isAimingUp ? this.player.x + this.facing * 20 : this.player.x + this.facing * 94;
+    // player.y is feet (origin 0.5, 1), so muzzle height is measured up from feet!
+    const ox = this.isAimingUp ? this.player.x + this.facing * 24 : this.player.x + this.facing * 94;
     const oy = this.isAimingUp
-      ? this.player.y - 110
+      ? this.player.y - 235
       : this.isCrouching
-      ? this.player.y + 16
-      : this.player.y - 14;
+      ? this.player.y - 102
+      : this.player.y - 134;
 
     if (weapon === "pistol") {
       this.fireCooldown = 185;
@@ -417,7 +408,7 @@ export class RunGunScene extends Phaser.Scene {
     this.bombCooldown = 320;
     const b = this.playerBullets.create(
       this.player.x + this.facing * 64,
-      this.player.y - 44,
+      this.player.y - 156,
       "proj_balloon"
     ) as Phaser.Physics.Arcade.Sprite;
     b.setDepth(36);
@@ -517,7 +508,8 @@ export class RunGunScene extends Phaser.Scene {
       body.setAllowGravity(false);
       body.setSize(212, 136);
     } else {
-      body.setSize(128, 168);
+      e.setCollideWorldBounds(true);
+      body.setSize(128, 170);
       body.setOffset(38, 34);
       if (kind === "soldier" || kind === "charger") {
         e.play("capy_walk", true);
@@ -580,7 +572,7 @@ export class RunGunScene extends Phaser.Scene {
     const b = this.enemyBullets.create(x, y, "proj_enemy_snow") as Phaser.Physics.Arcade.Sprite;
     b.setDepth(34);
     if (aimed) {
-      const angle = Phaser.Math.Angle.Between(x, y, this.player.x, this.player.y);
+      const angle = Phaser.Math.Angle.Between(x, y, this.player.x, this.player.y - 110);
       b.setVelocity(Math.cos(angle) * 660, Math.sin(angle) * 660);
     } else {
       const dir = this.player.x < x ? -1 : 1;
@@ -672,7 +664,7 @@ export class RunGunScene extends Phaser.Scene {
 
       const shell = this.enemyBullets.create(s.x - 232, s.y - 28, "proj_boss_shell") as Phaser.Physics.Arcade.Sprite;
       shell.setDepth(35);
-      const angle = Phaser.Math.Angle.Between(shell.x, shell.y, this.player.x, this.player.y - 24);
+      const angle = Phaser.Math.Angle.Between(shell.x, shell.y, this.player.x, this.player.y - 110);
       shell.setVelocity(Math.cos(angle) * 780, Math.sin(angle) * 780);
       soundEngine.sfxExplosion(false);
 
@@ -839,6 +831,7 @@ export class RunGunScene extends Phaser.Scene {
     };
     const item = this.pickups.create(x, y, texMap[kind]) as Phaser.Physics.Arcade.Sprite;
     item.setDepth(25);
+    item.setCollideWorldBounds(true);
     item.setData("pickup", { kind } as PickupData);
     item.setBounceY(0.35);
     item.setVelocityY(-480);
@@ -895,7 +888,7 @@ export class RunGunScene extends Phaser.Scene {
     this.hud.refresh("rungun");
 
     if (outcome === "lost_life") {
-      spawnFloatingText(this, this.player.x, this.player.y - 108, "¡VIDA PERDIDA!", "#ff5252");
+      spawnFloatingText(this, this.player.x, this.player.y - 220, "¡VIDA PERDIDA!", "#ff5252");
       (this.player.body as Phaser.Physics.Arcade.Body).setVelocityY(-800);
     } else if (outcome === "game_over") {
       this.stageFinished = true;
@@ -909,12 +902,22 @@ export class RunGunScene extends Phaser.Scene {
   private cleanupProjectiles(): void {
     const camL = this.cameras.main.scrollX - 180;
     const camR = this.cameras.main.scrollX + GAME_W + 180;
-    for (const grp of [this.playerBullets, this.enemyBullets]) {
-      for (const obj of grp.getChildren()) {
-        const s = obj as Phaser.Physics.Arcade.Sprite;
-        if (s.x < camL || s.x > camR || s.y < -120 || s.y > GAME_H + 120) {
-          s.destroy();
-        }
+    for (const obj of [...this.playerBullets.getChildren()]) {
+      const s = obj as Phaser.Physics.Arcade.Sprite;
+      if (!s.active) continue;
+      if (s.getData("isBalloon") && s.y >= this.level.groundY - 14) {
+        this.detonateBalloon(s);
+        continue;
+      }
+      if (s.x < camL || s.x > camR || s.y < -120 || s.y > this.level.groundY + 20) {
+        s.destroy();
+      }
+    }
+    for (const obj of [...this.enemyBullets.getChildren()]) {
+      const s = obj as Phaser.Physics.Arcade.Sprite;
+      if (!s.active) continue;
+      if (s.x < camL || s.x > camR || s.y < -120 || s.y > this.level.groundY + 20) {
+        s.destroy();
       }
     }
   }

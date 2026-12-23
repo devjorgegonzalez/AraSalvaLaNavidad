@@ -93,8 +93,8 @@ export class BootScene extends Phaser.Scene {
     if (!this.anims.exists("ara_run")) {
       this.anims.create({
         key: "ara_run",
-        frames: [{ key: "ara_run1" }, { key: "ara_idle" }, { key: "ara_run2" }, { key: "ara_idle" }],
-        frameRate: 10,
+        frames: [{ key: "ara_run1" }, { key: "ara_run2" }],
+        frameRate: 8,
         repeat: -1,
       });
     }

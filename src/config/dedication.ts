@@ -1,7 +1,7 @@
 export const GAME_W = 1920;
 export const GAME_H = 1080;
 
-export const ASSET_VERSION = "1080p_v3";
+export const ASSET_VERSION = "1080p_v4";
 
 export const FONT_ARCADE = '"Press Start 2P", monospace';
 export const FONT_UI = '"Chakra Petch", sans-serif';

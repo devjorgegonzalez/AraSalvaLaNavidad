@@ -178,6 +178,99 @@ async function processSeamlessBg(srcName, destRel, targetW, targetH) {
   console.log(`[1080p SEAMLESS BG] ${destRel} (${targetW}x${targetH})`);
 }
 
+/**
+ * Place a trimmed transparent sprite onto an EXACT uniform canvas (canvasW x canvasH),
+ * scaling the character to a consistent visual height (charH) anchored to the bottom edge.
+ * Prevents any size-popping, vertical jitter, or hitbox shifts across animation frames!
+ */
+async function processUniformFrame(srcName, destRel, canvasW, canvasH, charH) {
+  const srcPath = path.join(RAW_DIR, srcName);
+  const destPath = path.join(OUT_DIR, destRel);
+  if (!existsSync(srcPath)) {
+    console.warn(`[MISSING] ${srcName}`);
+    return;
+  }
+
+  const { data, info } = await sharp(srcPath)
+    .ensureAlpha()
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+
+  const bgR = data[0];
+  const bgG = data[1];
+  const bgB = data[2];
+  const bgA = data[3];
+  const needsCornerKey = bgA > 200;
+
+  for (let i = 0; i < data.length; i += 4) {
+    if (needsCornerKey) {
+      const dr = Math.abs(data[i] - bgR);
+      const dg = Math.abs(data[i + 1] - bgG);
+      const db = Math.abs(data[i + 2] - bgB);
+      if (dr + dg + db < 38) {
+        data[i + 3] = 0;
+        continue;
+      }
+    }
+    if (data[i + 3] < 24) data[i + 3] = 0;
+  }
+
+  let trimmed;
+  try {
+    trimmed = await sharp(data, {
+      raw: { width: info.width, height: info.height, channels: 4 },
+    })
+      .trim({ threshold: 10 })
+      .png()
+      .toBuffer();
+  } catch {
+    trimmed = await sharp(data, {
+      raw: { width: info.width, height: info.height, channels: 4 },
+    })
+      .png()
+      .toBuffer();
+  }
+
+  const scaled = await sharp(trimmed)
+    .resize(canvasW, charH, {
+      fit: "inside",
+      withoutEnlargement: false,
+      kernel: sharp.kernel.lanczos3,
+    })
+    .sharpen({ sigma: 0.7 })
+    .ensureAlpha()
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+
+  for (let i = 0; i < scaled.data.length; i += 4) {
+    if (scaled.data[i + 3] < 32) scaled.data[i + 3] = 0;
+    else if (scaled.data[i + 3] > 220) scaled.data[i + 3] = 255;
+  }
+
+  const cleanPng = await sharp(scaled.data, {
+    raw: { width: scaled.info.width, height: scaled.info.height, channels: 4 },
+  })
+    .png()
+    .toBuffer();
+
+  const left = Math.round((canvasW - scaled.info.width) / 2);
+  const top = Math.max(0, canvasH - scaled.info.height);
+
+  await sharp({
+    create: {
+      width: canvasW,
+      height: canvasH,
+      channels: 4,
+      background: { r: 0, g: 0, b: 0, alpha: 0 },
+    },
+  })
+    .composite([{ input: cleanPng, left, top }])
+    .png({ compressionLevel: 9 })
+    .toFile(destPath);
+
+  console.log(`[UNIFORM 1080p] ${destRel} (${canvasW}x${canvasH}, charH=${scaled.info.height})`);
+}
+
 const jobs = [
   // TRUE FULL HD 1920x1080 Backgrounds
   processOpaque("bg_title.png", "bg/title.png", 1920, 1080, true),
@@ -190,13 +283,13 @@ const jobs = [
   processOpaque("portrait_ara.png", "portraits/ara.png", 320, 320),
   processOpaque("portrait_capy_king.png", "portraits/capy_king.png", 320, 320),
 
-  // FULL HD 1080p Ara Sprites (240x240 — crystal clear glasses, smile, hair & Santa outfit!)
-  processTransparentSprite("ara_idle.png", "sprites/ara_idle.png", 240, 240, { alignBottom: true }),
-  processTransparentSprite("ara_run1.png", "sprites/ara_run1.png", 240, 240, { alignBottom: true }),
-  processTransparentSprite("ara_run2.png", "sprites/ara_run2.png", 240, 240, { alignBottom: true }),
-  processTransparentSprite("ara_jump.png", "sprites/ara_jump.png", 240, 240, { alignBottom: true }),
-  processTransparentSprite("ara_crouch.png", "sprites/ara_crouch.png", 240, 196, { alignBottom: true }),
-  processTransparentSprite("ara_aim_up.png", "sprites/ara_aim_up.png", 240, 256, { alignBottom: true }),
+  // UNIFORM 260x260 Bottom-Aligned Ara Sprites (ZERO jitter, ZERO hitbox jump!)
+  processUniformFrame("ara_idle.png", "sprites/ara_idle.png", 260, 260, 226),
+  processUniformFrame("ara_run1.png", "sprites/ara_run1.png", 260, 260, 226),
+  processUniformFrame("ara_run2.png", "sprites/ara_run2.png", 260, 260, 226),
+  processUniformFrame("ara_jump.png", "sprites/ara_jump.png", 260, 260, 226),
+  processUniformFrame("ara_crouch.png", "sprites/ara_crouch.png", 260, 260, 180),
+  processUniformFrame("ara_aim_up.png", "sprites/ara_aim_up.png", 260, 260, 254),
   processTransparentSprite("ara_sleigh.png", "sprites/ara_sleigh.png", 360, 258),
 
   // FULL HD 1080p Enemies
