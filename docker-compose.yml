@@ -1,0 +1,9 @@
+services:
+  ara-navidad:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: ara-salvando-la-navidad
+    ports:
+      - "8080:80"
+    restart: unless-stopped

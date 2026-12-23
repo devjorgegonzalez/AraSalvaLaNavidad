@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.env
+.env.*
+raw_assets/
+.DS_Store
+Thumbs.db

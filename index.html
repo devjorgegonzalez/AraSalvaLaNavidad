@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <title>Ara Salvando La Navidad — Arcade Pixel Art</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        user-select: none;
+        -webkit-user-select: none;
+        -webkit-touch-callout: none;
+      }
+      html,
+      body {
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: #0b0e14;
+        font-family: "Press Start 2P", monospace;
+        touch-action: none;
+      }
+      #game-wrapper {
+        position: relative;
+        width: 100vw;
+        height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: radial-gradient(circle at center, #1a2232 0%, #090b10 100%);
+      }
+      #game-container {
+        width: 100%;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      canvas {
+        image-rendering: pixelated;
+        image-rendering: crisp-edges;
+        box-shadow: 0 0 40px rgba(0, 0, 0, 0.85), 0 0 0 2px #2c3548;
+      }
+      /* Touch overlay controls for mobile/tablet */
+      #touch-controls {
+        display: none;
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        z-index: 50;
+      }
+      #touch-controls.active {
+        display: block;
+      }
+      .touch-zone {
+        position: absolute;
+        bottom: 16px;
+        pointer-events: auto;
+      }
+      #dpad-zone {
+        left: 16px;
+        width: 156px;
+        height: 156px;
+      }
+      #action-zone {
+        right: 16px;
+        display: flex;
+        gap: 12px;
+        align-items: flex-end;
+      }
+      .t-btn {
+        background: rgba(20, 28, 42, 0.72);
+        border: 2px solid rgba(255, 224, 130, 0.75);
+        color: #ffe082;
+        font-family: "Press Start 2P", monospace;
+        font-size: 11px;
+        border-radius: 50%;
+        width: 60px;
+        height: 60px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.6);
+        touch-action: none;
+      }
+      .t-btn.pressed {
+        background: rgba(255, 193, 7, 0.85);
+        color: #111;
+        transform: scale(0.92);
+      }
+      .t-btn.btn-fire {
+        border-color: #4fc3f7;
+        color: #4fc3f7;
+        width: 68px;
+        height: 68px;
+      }
+      .t-btn.btn-bomb {
+        border-color: #ff5252;
+        color: #ff8a80;
+        width: 54px;
+        height: 54px;
+      }
+      .dpad-btn {
+        position: absolute;
+        width: 50px;
+        height: 50px;
+        border-radius: 10px;
+        background: rgba(20, 28, 42, 0.72);
+        border: 2px solid rgba(255, 255, 255, 0.55);
+        color: #fff;
+        font-size: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        touch-action: none;
+      }
+      .dpad-btn.pressed {
+        background: rgba(255, 255, 255, 0.85);
+        color: #111;
+      }
+      #btn-up { left: 53px; top: 0; }
+      #btn-down { left: 53px; bottom: 0; }
+      #btn-left { left: 0; top: 53px; }
+      #btn-right { right: 0; top: 53px; }
+      #mobile-top-bar {
+        position: fixed;
+        top: 8px;
+        right: 10px;
+        z-index: 60;
+        display: flex;
+        gap: 8px;
+      }
+      .mini-ui-btn {
+        pointer-events: auto;
+        background: rgba(15, 20, 30, 0.78);
+        border: 1px solid rgba(255, 213, 79, 0.6);
+        color: #ffd54f;
+        font-family: "Press Start 2P", monospace;
+        font-size: 9px;
+        padding: 6px 8px;
+        border-radius: 4px;
+        cursor: pointer;
+      }
+      .mini-ui-btn:hover {
+        background: rgba(255, 213, 79, 0.25);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="game-wrapper">
+      <div id="game-container"></div>
+      <div id="mobile-top-bar">
+        <button id="btn-mute" class="mini-ui-btn" title="Silenciar / Activar Audio">🔊 SFX</button>
+        <button id="btn-touch-toggle" class="mini-ui-btn" title="Mostrar controles táctiles">🎮 PAD</button>
+      </div>
+      <div id="touch-controls">
+        <div id="dpad-zone" class="touch-zone">
+          <button id="btn-up" class="dpad-btn">▲</button>
+          <button id="btn-down" class="dpad-btn">▼</button>
+          <button id="btn-left" class="dpad-btn">◀</button>
+          <button id="btn-right" class="dpad-btn">▶</button>
+        </div>
+        <div id="action-zone" class="touch-zone">
+          <button id="btn-bomb" class="t-btn btn-bomb">GLOBO</button>
+          <button id="btn-jump" class="t-btn">SALTO</button>
+          <button id="btn-fire" class="t-btn btn-fire">AGUA</button>
+        </div>
+      </div>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

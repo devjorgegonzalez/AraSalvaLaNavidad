@@ -1,0 +1,21 @@
+{
+  "name": "ara-salvando-la-navidad",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "preview": "vite preview",
+    "assets:generate": "node scripts/generate-assets.mjs",
+    "assets:process": "node scripts/process-assets.mjs"
+  },
+  "dependencies": {
+    "phaser": "^3.88.2"
+  },
+  "devDependencies": {
+    "sharp": "^0.33.5",
+    "typescript": "^5.7.3",
+    "vite": "^6.1.0"
+  }
+}
