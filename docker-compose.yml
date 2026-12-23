@@ -5,5 +5,5 @@ services:
       dockerfile: Dockerfile
     container_name: ara-salvando-la-navidad
     ports:
-      - "8080:80"
+      - "10110:80"
     restart: unless-stopped

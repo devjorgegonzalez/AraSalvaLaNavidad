@@ -26,7 +26,7 @@ También incluye soporte automático para **Gamepad** y controles táctiles en p
 docker compose up -d --build
 ```
 
-El juego quedará disponible en **http://localhost:8080**.
+El juego quedará disponible en **http://localhost:10110**.
 
 ## 🛠️ Desarrollo local
 
