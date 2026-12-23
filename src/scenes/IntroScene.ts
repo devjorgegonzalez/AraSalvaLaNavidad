@@ -46,50 +46,50 @@ export class IntroScene extends Phaser.Scene {
     this.add.rectangle(GAME_W / 2, GAME_H / 2, GAME_W, GAME_H, 0x050812, 0.62);
 
     this.add
-      .text(GAME_W / 2, 68, "BRIEFING DE MISIÓN", {
+      .text(GAME_W / 2, 136, "BRIEFING DE MISIÓN", {
         fontFamily: FONT_ARCADE,
-        fontSize: "24px",
+        fontSize: "48px",
         color: "#ffca28",
         stroke: "#000000",
-        strokeThickness: 6,
+        strokeThickness: 12,
       })
       .setOrigin(0.5);
 
-    // Modern HD Dialog Box
+    // Full HD 1080p Dialog Box with massive 300x300 crisp portrait
     this.add
-      .rectangle(GAME_W / 2, 276, 820, 224, 0x0d1524, 0.94)
-      .setStrokeStyle(3, 0xb0bec5);
+      .rectangle(GAME_W / 2, 552, 1640, 448, 0x0d1524, 0.94)
+      .setStrokeStyle(6, 0xb0bec5);
     this.add
-      .rectangle(168, 276, 152, 152, 0x1a283d)
-      .setStrokeStyle(3, 0xffca28);
+      .rectangle(336, 552, 312, 312, 0x1a283d)
+      .setStrokeStyle(6, 0xffca28);
 
-    this.portraitImg = this.add.image(168, 276, "portrait_capy_king").setDisplaySize(144, 144);
+    this.portraitImg = this.add.image(336, 552, "portrait_capy_king").setDisplaySize(296, 296);
 
-    this.speakerText = this.add.text(274, 198, "", {
+    this.speakerText = this.add.text(548, 396, "", {
       fontFamily: FONT_ARCADE,
-      fontSize: "17px",
+      fontSize: "34px",
       color: "#ff5252",
       stroke: "#000000",
-      strokeThickness: 4,
+      strokeThickness: 8,
     });
 
-    this.dialogText = this.add.text(274, 236, "", {
+    this.dialogText = this.add.text(548, 472, "", {
       fontFamily: FONT_UI,
-      fontSize: "20px",
+      fontSize: "40px",
       fontStyle: "bold",
       color: "#ffffff",
-      lineSpacing: 10,
-      wordWrap: { width: 576 },
+      lineSpacing: 20,
+      wordWrap: { width: 1152 },
     });
 
     const hint = this.add
-      .text(GAME_W / 2, 464, "CLIC / ENTER / Z PARA CONTINUAR   •   ESC PARA SALTAR", {
+      .text(GAME_W / 2, 928, "CLIC / ENTER / Z PARA CONTINUAR   •   ESC PARA SALTAR", {
         fontFamily: FONT_UI,
-        fontSize: "15px",
+        fontSize: "30px",
         fontStyle: "bold",
         color: "#ffd54f",
         stroke: "#000000",
-        strokeThickness: 3,
+        strokeThickness: 6,
       })
       .setOrigin(0.5);
     this.tweens.add({ targets: hint, alpha: 0.3, duration: 500, yoyo: true, repeat: -1 });

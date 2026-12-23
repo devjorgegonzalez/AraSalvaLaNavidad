@@ -3,15 +3,22 @@ import path from "node:path";
 import sharp from "sharp";
 
 const RAW_DIR = path.resolve("raw_assets/generated");
+const UP_DIR = path.resolve("raw_assets/upscaled");
 const OUT_DIR = path.resolve("public/assets");
 
 mkdirSync(path.join(OUT_DIR, "bg"), { recursive: true });
 mkdirSync(path.join(OUT_DIR, "portraits"), { recursive: true });
 mkdirSync(path.join(OUT_DIR, "sprites"), { recursive: true });
 
+function resolveBgSource(srcName) {
+  const up = path.join(UP_DIR, srcName);
+  if (existsSync(up)) return up;
+  return path.join(RAW_DIR, srcName);
+}
+
 /**
- * Clean transparent background and downscale using high-quality lanczos3
- * for crisp, high-definition modern pixel art (zero jagged nearest-neighbor destruction).
+ * Full 1080p high-definition sprite processing:
+ * preserves crisp details, clean alpha edges, and consistent feet alignment.
  */
 async function processTransparentSprite(srcName, destRel, targetW, targetH, options = {}) {
   const srcPath = path.join(RAW_DIR, srcName);
@@ -63,7 +70,6 @@ async function processTransparentSprite(srcName, destRel, targetW, targetH, opti
       .toBuffer();
   }
 
-  // Smooth high-definition lanczos3 downscale with subtle sharpening for crisp modern pixel-art clarity
   const resized = await sharp(trimmed)
     .resize(targetW, targetH, {
       fit: "contain",
@@ -76,11 +82,10 @@ async function processTransparentSprite(srcName, destRel, targetW, targetH, opti
     .raw()
     .toBuffer({ resolveWithObject: true });
 
-  // Clean subtle alpha fringe while keeping clean anti-aliased silhouettes
   for (let i = 0; i < resized.data.length; i += 4) {
-    if (resized.data[i + 3] < 36) {
+    if (resized.data[i + 3] < 32) {
       resized.data[i + 3] = 0;
-    } else if (resized.data[i + 3] > 210) {
+    } else if (resized.data[i + 3] > 220) {
       resized.data[i + 3] = 255;
     }
   }
@@ -91,11 +96,11 @@ async function processTransparentSprite(srcName, destRel, targetW, targetH, opti
     .png({ compressionLevel: 9 })
     .toFile(destPath);
 
-  console.log(`[HD SPRITE] ${destRel} (${targetW}x${targetH})`);
+  console.log(`[1080p SPRITE] ${destRel} (${targetW}x${targetH})`);
 }
 
-async function processOpaque(srcName, destRel, targetW, targetH) {
-  const srcPath = path.join(RAW_DIR, srcName);
+async function processOpaque(srcName, destRel, targetW, targetH, isBg = false) {
+  const srcPath = isBg ? resolveBgSource(srcName) : path.join(RAW_DIR, srcName);
   const destPath = path.join(OUT_DIR, destRel);
   if (!existsSync(srcPath)) {
     console.warn(`[MISSING] ${srcName}`);
@@ -112,22 +117,22 @@ async function processOpaque(srcName, destRel, targetW, targetH) {
     .png({ compressionLevel: 9 })
     .toFile(destPath);
 
-  console.log(`[HD OPAQUE] ${destRel} (${targetW}x${targetH})`);
+  console.log(`[1080p OPAQUE] ${destRel} (${targetW}x${targetH})`);
 }
 
 /**
- * Create a high-definition horizontally seamless background by cross-fading the wrap overlap
- * (eliminating both hard vertical seams AND unnatural mirrored twin objects!).
+ * Full 1920x1080 horizontally seamless panorama using smooth cosine cross-fade
+ * (NEVER mirrored, NEVER vertically tiled!).
  */
 async function processSeamlessBg(srcName, destRel, targetW, targetH) {
-  const srcPath = path.join(RAW_DIR, srcName);
+  const srcPath = resolveBgSource(srcName);
   const destPath = path.join(OUT_DIR, destRel);
   if (!existsSync(srcPath)) {
     console.warn(`[MISSING] ${srcName}`);
     return;
   }
 
-  const blendW = 140;
+  const blendW = 240;
   const srcW = targetW + blendW;
 
   const { data, info } = await sharp(srcPath)
@@ -149,7 +154,6 @@ async function processSeamlessBg(srcName, destRel, targetW, targetH) {
       const srcIdx = (y * info.width + x) * 4;
 
       if (x < blendW) {
-        // Smooth cosine cross-fade between right tail [targetW..srcW) and left edge [0..blendW)
         const t = 0.5 - 0.5 * Math.cos((x / blendW) * Math.PI);
         const tailIdx = (y * info.width + (targetW + x)) * 4;
         out[dstIdx] = Math.round(data[tailIdx] * (1 - t) + data[srcIdx] * t);
@@ -171,50 +175,50 @@ async function processSeamlessBg(srcName, destRel, targetW, targetH) {
     .png({ compressionLevel: 9 })
     .toFile(destPath);
 
-  console.log(`[HD SEAMLESS BG] ${destRel} (${targetW}x${targetH})`);
+  console.log(`[1080p SEAMLESS BG] ${destRel} (${targetW}x${targetH})`);
 }
 
 const jobs = [
-  // Full HD-2D 960x540 (16:9) backgrounds
-  processOpaque("bg_title.png", "bg/title.png", 960, 540),
-  processSeamlessBg("bg_l1_playa.png", "bg/level1.png", 960, 540),
-  processSeamlessBg("bg_l2_caracas.png", "bg/level2.png", 960, 540),
-  processSeamlessBg("bg_l3_sabana.png", "bg/level3.png", 960, 540),
-  processOpaque("bg_victory.png", "bg/victory.png", 960, 540),
+  // TRUE FULL HD 1920x1080 Backgrounds
+  processOpaque("bg_title.png", "bg/title.png", 1920, 1080, true),
+  processSeamlessBg("bg_l1_playa.png", "bg/level1.png", 1920, 1080),
+  processSeamlessBg("bg_l2_caracas.png", "bg/level2.png", 1920, 1080),
+  processSeamlessBg("bg_l3_sabana.png", "bg/level3.png", 1920, 1080),
+  processOpaque("bg_victory.png", "bg/victory.png", 1920, 1080, true),
 
-  // Crisp HD Portraits (144x144)
-  processOpaque("portrait_ara.png", "portraits/ara.png", 144, 144),
-  processOpaque("portrait_capy_king.png", "portraits/capy_king.png", 144, 144),
+  // ULTRA-CRISP 320x320 Portraits (pure downscale from 1024x1024!)
+  processOpaque("portrait_ara.png", "portraits/ara.png", 320, 320),
+  processOpaque("portrait_capy_king.png", "portraits/capy_king.png", 320, 320),
 
-  // Ara HD Sprites (feet aligned to bottom on uniform 116x116 canvas)
-  processTransparentSprite("ara_idle.png", "sprites/ara_idle.png", 116, 116, { alignBottom: true }),
-  processTransparentSprite("ara_run1.png", "sprites/ara_run1.png", 116, 116, { alignBottom: true }),
-  processTransparentSprite("ara_run2.png", "sprites/ara_run2.png", 116, 116, { alignBottom: true }),
-  processTransparentSprite("ara_jump.png", "sprites/ara_jump.png", 116, 116, { alignBottom: true }),
-  processTransparentSprite("ara_crouch.png", "sprites/ara_crouch.png", 116, 94, { alignBottom: true }),
-  processTransparentSprite("ara_aim_up.png", "sprites/ara_aim_up.png", 116, 124, { alignBottom: true }),
-  processTransparentSprite("ara_sleigh.png", "sprites/ara_sleigh.png", 176, 126),
+  // FULL HD 1080p Ara Sprites (240x240 — crystal clear glasses, smile, hair & Santa outfit!)
+  processTransparentSprite("ara_idle.png", "sprites/ara_idle.png", 240, 240, { alignBottom: true }),
+  processTransparentSprite("ara_run1.png", "sprites/ara_run1.png", 240, 240, { alignBottom: true }),
+  processTransparentSprite("ara_run2.png", "sprites/ara_run2.png", 240, 240, { alignBottom: true }),
+  processTransparentSprite("ara_jump.png", "sprites/ara_jump.png", 240, 240, { alignBottom: true }),
+  processTransparentSprite("ara_crouch.png", "sprites/ara_crouch.png", 240, 196, { alignBottom: true }),
+  processTransparentSprite("ara_aim_up.png", "sprites/ara_aim_up.png", 240, 256, { alignBottom: true }),
+  processTransparentSprite("ara_sleigh.png", "sprites/ara_sleigh.png", 360, 258),
 
-  // Enemies HD Sprites
-  processTransparentSprite("capy_soldier.png", "sprites/capy_soldier.png", 98, 98, { alignBottom: true }),
-  processTransparentSprite("capy_run.png", "sprites/capy_run.png", 98, 98, { alignBottom: true }),
-  processTransparentSprite("capy_skate.png", "sprites/capy_skate.png", 104, 104, { alignBottom: true }),
-  processTransparentSprite("capy_plane.png", "sprites/capy_plane.png", 146, 100),
-  processTransparentSprite("capy_heli.png", "sprites/capy_heli.png", 156, 106),
+  // FULL HD 1080p Enemies
+  processTransparentSprite("capy_soldier.png", "sprites/capy_soldier.png", 204, 204, { alignBottom: true }),
+  processTransparentSprite("capy_run.png", "sprites/capy_run.png", 204, 204, { alignBottom: true }),
+  processTransparentSprite("capy_skate.png", "sprites/capy_skate.png", 216, 216, { alignBottom: true }),
+  processTransparentSprite("capy_plane.png", "sprites/capy_plane.png", 296, 204),
+  processTransparentSprite("capy_heli.png", "sprites/capy_heli.png", 316, 214),
 
-  // Bosses HD Sprites
-  processTransparentSprite("boss1_boat.png", "sprites/boss1_boat.png", 320, 240, { alignBottom: true }),
-  processTransparentSprite("boss2_mech.png", "sprites/boss2_mech.png", 336, 256, { alignBottom: true }),
-  processTransparentSprite("boss3_blimp.png", "sprites/boss3_blimp.png", 360, 268),
+  // FULL HD 1080p Bosses
+  processTransparentSprite("boss1_boat.png", "sprites/boss1_boat.png", 640, 480, { alignBottom: true }),
+  processTransparentSprite("boss2_mech.png", "sprites/boss2_mech.png", 660, 500, { alignBottom: true }),
+  processTransparentSprite("boss3_blimp.png", "sprites/boss3_blimp.png", 700, 520),
 
-  // Elves & Props HD Sprites
-  processTransparentSprite("elf_tied.png", "sprites/elf_tied.png", 82, 82, { alignBottom: true }),
-  processTransparentSprite("elf_free.png", "sprites/elf_free.png", 82, 86, { alignBottom: true }),
-  processTransparentSprite("item_hallaca.png", "sprites/item_hallaca.png", 60, 46),
-  processTransparentSprite("item_pandejamon.png", "sprites/item_pandejamon.png", 64, 46),
-  processTransparentSprite("prop_crate.png", "sprites/prop_crate.png", 72, 72, { alignBottom: true }),
-  processTransparentSprite("prop_sandbag.png", "sprites/prop_sandbag.png", 98, 54, { alignBottom: true }),
+  // FULL HD 1080p Elves & Props
+  processTransparentSprite("elf_tied.png", "sprites/elf_tied.png", 168, 168, { alignBottom: true }),
+  processTransparentSprite("elf_free.png", "sprites/elf_free.png", 168, 176, { alignBottom: true }),
+  processTransparentSprite("item_hallaca.png", "sprites/item_hallaca.png", 120, 92),
+  processTransparentSprite("item_pandejamon.png", "sprites/item_pandejamon.png", 128, 92),
+  processTransparentSprite("prop_crate.png", "sprites/prop_crate.png", 148, 148, { alignBottom: true }),
+  processTransparentSprite("prop_sandbag.png", "sprites/prop_sandbag.png", 200, 110, { alignBottom: true }),
 ];
 
 await Promise.all(jobs);
-console.log("\nAll 28 HD assets processed cleanly into public/assets/!");
+console.log("\nAll 28 FULL HD 1080p assets processed cleanly into public/assets/!");

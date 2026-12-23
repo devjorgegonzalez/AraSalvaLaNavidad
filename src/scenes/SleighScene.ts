@@ -71,22 +71,26 @@ export class SleighScene extends Phaser.Scene {
   }
 
   create(): void {
-    this.physics.world.setBounds(0, 84, GAME_W, GAME_H - 120);
+    this.physics.world.setBounds(0, 168, GAME_W, GAME_H - 240);
 
-    // Seamless HD 960x540 La Gran Sabana & Salto Ángel panorama
+    // Native 1920x1080 seamless Gran Sabana panorama + vertical scale lock!
     this.bgTile = this.add
       .tileSprite(0, 0, GAME_W, GAME_H, "bg_level3")
       .setOrigin(0, 0)
       .setDepth(0);
+    const bgSource = this.textures.get("bg_level3").getSourceImage() as HTMLImageElement;
+    if (bgSource?.height) {
+      const scaleY = GAME_H / bgSource.height;
+      this.bgTile.setTileScale(scaleY, scaleY);
+    }
 
-    // Subtle wind speed streaks
-    for (let i = 0; i < 18; i++) {
+    for (let i = 0; i < 20; i++) {
       const c = this.add
         .rectangle(
           Math.random() * GAME_W,
-          90 + Math.random() * (GAME_H - 140),
-          32 + Math.random() * 52,
-          4,
+          180 + Math.random() * (GAME_H - 280),
+          64 + Math.random() * 104,
+          7,
           0xffe0b2,
           0.32
         )
@@ -99,11 +103,11 @@ export class SleighScene extends Phaser.Scene {
     this.enemies = this.physics.add.group({ allowGravity: false });
     this.pickups = this.physics.add.group({ allowGravity: false });
 
-    // Ara in HD Rocket Santa Sleigh (176x126)
-    this.sleigh = this.physics.add.sprite(176, GAME_H / 2 + 12, "ara_sleigh").setDepth(30);
+    // Ara in 1080p Rocket Santa Sleigh (360x258)
+    this.sleigh = this.physics.add.sprite(352, GAME_H / 2 + 24, "ara_sleigh").setDepth(30);
     this.sleigh.setCollideWorldBounds(true);
-    this.sleigh.body?.setSize(112, 64);
-    this.sleigh.body?.setOffset(32, 36);
+    this.sleigh.body?.setSize(228, 132);
+    this.sleigh.body?.setOffset(66, 72);
 
     this.physics.add.overlap(this.playerBullets, this.enemies, (bObj, eObj) => {
       this.hitAirEnemy(bObj as Phaser.Physics.Arcade.Sprite, eObj as Phaser.Physics.Arcade.Sprite);
@@ -150,12 +154,12 @@ export class SleighScene extends Phaser.Scene {
       if (this.invulnTimer <= 0) this.sleigh.setAlpha(1);
     }
 
-    this.bgTile.tilePositionX += delta * 0.12;
+    this.bgTile.tilePositionX += delta * 0.24;
     for (const c of this.clouds) {
-      c.x -= delta * 0.32;
-      if (c.x < -70) {
-        c.x = GAME_W + 40;
-        c.y = 90 + Math.random() * (GAME_H - 140);
+      c.x -= delta * 0.64;
+      if (c.x < -140) {
+        c.x = GAME_W + 80;
+        c.y = 180 + Math.random() * (GAME_H - 280);
       }
     }
 
@@ -163,15 +167,15 @@ export class SleighScene extends Phaser.Scene {
     if (Math.random() < 0.65) {
       const flame = this.add
         .circle(
-          this.sleigh.x - 80,
-          this.sleigh.y + 8 + (Math.random() - 0.5) * 14,
-          6 + Math.random() * 4,
+          this.sleigh.x - 160,
+          this.sleigh.y + 16 + (Math.random() - 0.5) * 28,
+          12 + Math.random() * 8,
           Math.random() < 0.5 ? 0xffeb3b : 0xff5722
         )
         .setDepth(28);
       this.tweens.add({
         targets: flame,
-        x: flame.x - 52,
+        x: flame.x - 104,
         alpha: 0,
         scale: 0.2,
         duration: 170,
@@ -190,18 +194,18 @@ export class SleighScene extends Phaser.Scene {
     this.paused = !this.paused;
     this.physics.world.isPaused = this.paused;
     if (this.paused) {
-      const box = this.add.rectangle(GAME_W / 2, GAME_H / 2, 460, 160, 0x0b101d, 0.92).setStrokeStyle(3, 0xffca28);
+      const box = this.add.rectangle(GAME_W / 2, GAME_H / 2, 920, 320, 0x0b101d, 0.92).setStrokeStyle(6, 0xffca28);
       const t1 = this.add
-        .text(GAME_W / 2, GAME_H / 2 - 28, "PAUSA", {
+        .text(GAME_W / 2, GAME_H / 2 - 56, "PAUSA", {
           fontFamily: FONT_ARCADE,
-          fontSize: "28px",
+          fontSize: "56px",
           color: "#ffca28",
         })
         .setOrigin(0.5);
       const t2 = this.add
-        .text(GAME_W / 2, GAME_H / 2 + 28, "PRESIONA ESC O P PARA CONTINUAR", {
+        .text(GAME_W / 2, GAME_H / 2 + 56, "PRESIONA ESC O P PARA CONTINUAR", {
           fontFamily: FONT_UI,
-          fontSize: "17px",
+          fontSize: "34px",
           fontStyle: "bold",
           color: "#ffffff",
         })
@@ -215,7 +219,7 @@ export class SleighScene extends Phaser.Scene {
 
   private updateSleigh(ctrl: ReturnType<InputManager["poll"]>): void {
     const body = this.sleigh.body as Phaser.Physics.Arcade.Body;
-    const spd = 370;
+    const spd = 740;
     let vx = 0;
     let vy = 0;
     if (ctrl.left) vx = -spd;
@@ -224,8 +228,8 @@ export class SleighScene extends Phaser.Scene {
     else if (ctrl.down) vy = spd;
 
     body.setVelocity(vx, vy);
-    if (this.sleigh.x > GAME_W - 200) this.sleigh.x = GAME_W - 200;
-    if (this.sleigh.x < 88) this.sleigh.x = 88;
+    if (this.sleigh.x > GAME_W - 400) this.sleigh.x = GAME_W - 400;
+    if (this.sleigh.x < 176) this.sleigh.x = 176;
 
     this.sleigh.setAngle(vy < 0 ? -5 : vy > 0 ? 5 : 0);
 
@@ -243,9 +247,13 @@ export class SleighScene extends Phaser.Scene {
     const keys = ["proj_gift_red", "proj_gift_green", "proj_gift_blue"];
     const spawnGift = (dy: number, vy: number) => {
       const k = keys[this.giftIdx++ % keys.length];
-      const g = this.playerBullets.create(this.sleigh.x + 80, this.sleigh.y + 8 + dy, k) as Phaser.Physics.Arcade.Sprite;
+      const g = this.playerBullets.create(
+        this.sleigh.x + 160,
+        this.sleigh.y + 16 + dy,
+        k
+      ) as Phaser.Physics.Arcade.Sprite;
       g.setDepth(35);
-      g.setVelocity(780, vy);
+      g.setVelocity(1560, vy);
       g.setAngularVelocity(260);
       g.setData("dmg", 1.5);
     };
@@ -253,12 +261,12 @@ export class SleighScene extends Phaser.Scene {
     if (gameState.sleighPower === 1) {
       spawnGift(0, 0);
     } else if (gameState.sleighPower === 2) {
-      spawnGift(-16, -32);
-      spawnGift(16, 32);
+      spawnGift(-32, -64);
+      spawnGift(32, 64);
     } else {
       spawnGift(0, 0);
-      spawnGift(-18, -115);
-      spawnGift(18, 115);
+      spawnGift(-36, -230);
+      spawnGift(36, 230);
     }
     soundEngine.sfxGiftFire();
   }
@@ -268,12 +276,12 @@ export class SleighScene extends Phaser.Scene {
     this.bombCooldown = 750;
     this.hud.refresh("sleigh");
 
-    const mega = this.add.image(this.sleigh.x + 68, this.sleigh.y, "proj_mega_gift").setDepth(45);
+    const mega = this.add.image(this.sleigh.x + 136, this.sleigh.y, "proj_mega_gift").setDepth(45);
     soundEngine.sfxBalloonLaunch();
 
     this.tweens.add({
       targets: mega,
-      x: Math.min(GAME_W - 160, this.sleigh.x + 370),
+      x: Math.min(GAME_W - 320, this.sleigh.x + 740),
       angle: 360,
       scale: 1.5,
       duration: 380,
@@ -283,7 +291,7 @@ export class SleighScene extends Phaser.Scene {
         mega.destroy();
         spawnExplosion(this, mx, my, true);
         soundEngine.sfxExplosion(true);
-        spawnFloatingText(this, mx, my - 38, "¡MEGA-REGALO!", "#ffca28");
+        spawnFloatingText(this, mx, my - 76, "¡MEGA-REGALO!", "#ffca28");
 
         this.enemyBullets.clear(true, true);
         for (const obj of this.enemies.getChildren()) {
@@ -311,16 +319,16 @@ export class SleighScene extends Phaser.Scene {
       const roll = Math.random();
       if (roll < 0.55) {
         const count = this.elapsedMs > 15000 ? 3 : 2;
-        const startY = 148 + Math.random() * 200;
+        const startY = 296 + Math.random() * 400;
         for (let i = 0; i < count; i++) {
           this.time.delayedCall(i * 320, () => {
-            if (!this.stageFinished) this.spawnAirEnemy("plane", startY + (i - 1) * 60);
+            if (!this.stageFinished) this.spawnAirEnemy("plane", startY + (i - 1) * 120);
           });
         }
       } else {
-        this.spawnAirEnemy("heli", 142 + Math.random() * 96);
+        this.spawnAirEnemy("heli", 284 + Math.random() * 192);
         if (this.elapsedMs > 12000) {
-          this.spawnAirEnemy("heli", 300 + Math.random() * 96);
+          this.spawnAirEnemy("heli", 600 + Math.random() * 192);
         }
       }
 
@@ -331,19 +339,19 @@ export class SleighScene extends Phaser.Scene {
             : Math.random() < 0.5
             ? "hallaca"
             : "mega_pack";
-        this.spawnAirPickup(GAME_W + 46, 150 + Math.random() * 240, kind);
+        this.spawnAirPickup(GAME_W + 92, 300 + Math.random() * 480, kind);
       }
     }
   }
 
   private spawnAirEnemy(kind: "plane" | "heli", y: number): void {
     const e = this.enemies.create(
-      GAME_W + 80,
-      Phaser.Math.Clamp(y, 128, GAME_H - 96),
+      GAME_W + 160,
+      Phaser.Math.Clamp(y, 256, GAME_H - 192),
       kind === "plane" ? "capy_plane" : "capy_heli"
     ) as Phaser.Physics.Arcade.Sprite;
     e.setDepth(26);
-    (e.body as Phaser.Physics.Arcade.Body).setSize(104, 64);
+    (e.body as Phaser.Physics.Arcade.Body).setSize(208, 128);
     const data: AirEnemyData = {
       kind,
       hp: kind === "heli" ? 5 : 3,
@@ -363,24 +371,24 @@ export class SleighScene extends Phaser.Scene {
       ai.phase += delta * 0.0045;
 
       if (ai.kind === "plane") {
-        body.setVelocityX(-240);
-        e.y = ai.baseY + Math.sin(ai.phase) * 58;
+        body.setVelocityX(-480);
+        e.y = ai.baseY + Math.sin(ai.phase) * 116;
       } else {
-        if (e.x > GAME_W - 250) {
-          body.setVelocityX(-160);
+        if (e.x > GAME_W - 500) {
+          body.setVelocityX(-320);
         } else {
-          body.setVelocityX(-62);
+          body.setVelocityX(-124);
         }
-        e.y = ai.baseY + Math.cos(ai.phase * 0.8) * 42;
+        e.y = ai.baseY + Math.cos(ai.phase * 0.8) * 84;
       }
 
       ai.shootTimer -= delta;
-      if (ai.shootTimer <= 0 && e.x < GAME_W - 24 && e.x > 140) {
+      if (ai.shootTimer <= 0 && e.x < GAME_W - 48 && e.x > 280) {
         ai.shootTimer = ai.kind === "heli" ? 1300 : 1550;
-        const b = this.enemyBullets.create(e.x - 54, e.y + 8, "proj_enemy_snow") as Phaser.Physics.Arcade.Sprite;
+        const b = this.enemyBullets.create(e.x - 108, e.y + 16, "proj_enemy_snow") as Phaser.Physics.Arcade.Sprite;
         b.setDepth(34);
         const angle = Phaser.Math.Angle.Between(b.x, b.y, this.sleigh.x, this.sleigh.y);
-        b.setVelocity(Math.cos(angle) * 355, Math.sin(angle) * 355);
+        b.setVelocity(Math.cos(angle) * 710, Math.sin(angle) * 710);
       }
     }
   }
@@ -393,12 +401,12 @@ export class SleighScene extends Phaser.Scene {
     this.hud.showBanner("¡ATENCIÓN!", "JEFE FINAL: GRAN REY CAPIBARA", "#ff5252", 2200);
 
     const maxHp = 110;
-    const sprite = this.physics.add.sprite(GAME_W + 220, GAME_H / 2 + 10, "boss3_blimp").setDepth(27);
+    const sprite = this.physics.add.sprite(GAME_W + 440, GAME_H / 2 + 20, "boss3_blimp").setDepth(27);
     const body = sprite.body as Phaser.Physics.Arcade.Body;
     body.setAllowGravity(false);
     body.setImmovable(true);
-    body.setSize(270, 200);
-    body.setOffset(44, 36);
+    body.setSize(520, 390);
+    body.setOffset(90, 68);
 
     this.boss = {
       sprite,
@@ -412,7 +420,7 @@ export class SleighScene extends Phaser.Scene {
 
     this.tweens.add({
       targets: sprite,
-      x: GAME_W - 200,
+      x: GAME_W - 400,
       duration: 1700,
       ease: "Cubic.easeOut",
     });
@@ -438,10 +446,10 @@ export class SleighScene extends Phaser.Scene {
     const bs = this.boss;
     const s = bs.sprite;
     bs.phase += delta * 0.0022;
-    s.y = GAME_H / 2 + 12 + Math.sin(bs.phase) * 96;
+    s.y = GAME_H / 2 + 24 + Math.sin(bs.phase) * 192;
 
     if (bs.hp < bs.maxHp * 0.5 && Math.random() < 0.1) {
-      spawnExplosion(this, s.x + (Math.random() - 0.5) * 180, s.y + (Math.random() - 0.5) * 120, false);
+      spawnExplosion(this, s.x + (Math.random() - 0.5) * 360, s.y + (Math.random() - 0.5) * 240, false);
     }
 
     bs.attackTimer -= delta;
@@ -450,12 +458,12 @@ export class SleighScene extends Phaser.Scene {
       bs.attackTimer = enraged ? 950 : 1280;
 
       const angles = enraged ? [-0.36, -0.14, 0, 0.14, 0.36] : [-0.24, 0, 0.24];
-      const baseAngle = Phaser.Math.Angle.Between(s.x - 132, s.y, this.sleigh.x, this.sleigh.y);
+      const baseAngle = Phaser.Math.Angle.Between(s.x - 264, s.y, this.sleigh.x, this.sleigh.y);
       angles.forEach((a, i) => {
         const key = i === Math.floor(angles.length / 2) ? "proj_boss_shell" : "proj_enemy_snow";
-        const proj = this.enemyBullets.create(s.x - 132, s.y - 12, key) as Phaser.Physics.Arcade.Sprite;
+        const proj = this.enemyBullets.create(s.x - 264, s.y - 24, key) as Phaser.Physics.Arcade.Sprite;
         proj.setDepth(35);
-        proj.setVelocity(Math.cos(baseAngle + a) * 380, Math.sin(baseAngle + a) * 380);
+        proj.setVelocity(Math.cos(baseAngle + a) * 760, Math.sin(baseAngle + a) * 760);
       });
       soundEngine.sfxExplosion(false);
     }
@@ -464,11 +472,11 @@ export class SleighScene extends Phaser.Scene {
     if (bs.escortTimer <= 0) {
       bs.escortTimer = 4600;
       if (this.enemies.countActive(true) < 2) {
-        this.spawnAirEnemy(Math.random() < 0.5 ? "plane" : "heli", 146 + Math.random() * 240);
+        this.spawnAirEnemy(Math.random() < 0.5 ? "plane" : "heli", 292 + Math.random() * 480);
       }
       if (Math.random() < 0.5) {
         const drop = gameState.hearts <= 2 ? "hallaca" : gameState.sleighPower < 3 ? "gift_up" : "mega_pack";
-        this.spawnAirPickup(GAME_W + 40, 146 + Math.random() * 220, drop);
+        this.spawnAirPickup(GAME_W + 80, 292 + Math.random() * 440, drop);
       }
     }
   }
@@ -504,8 +512,8 @@ export class SleighScene extends Phaser.Scene {
       this.time.delayedCall(i * 210, () => {
         spawnExplosion(
           this,
-          bx + (Math.random() - 0.5) * 240,
-          by + (Math.random() - 0.5) * 180,
+          bx + (Math.random() - 0.5) * 480,
+          by + (Math.random() - 0.5) * 360,
           i >= 9
         );
         soundEngine.sfxExplosion(i >= 9);
@@ -545,7 +553,7 @@ export class SleighScene extends Phaser.Scene {
       this.hud.refresh("sleigh");
       spawnExplosion(this, e.x, e.y, true);
       soundEngine.sfxExplosion(false);
-      spawnFloatingText(this, e.x, e.y - 24, `+${pts}`);
+      spawnFloatingText(this, e.x, e.y - 48, `+${pts}`);
       e.destroy();
     }
   }
@@ -554,7 +562,7 @@ export class SleighScene extends Phaser.Scene {
     const tex = kind === "gift_up" ? "pickup_g" : kind === "hallaca" ? "item_hallaca" : "proj_mega_gift";
     const p = this.pickups.create(x, y, tex) as Phaser.Physics.Arcade.Sprite;
     p.setDepth(28);
-    p.setVelocityX(-165);
+    p.setVelocityX(-330);
     p.setData("kind", kind);
   }
 
@@ -569,19 +577,19 @@ export class SleighScene extends Phaser.Scene {
       gameState.addScore(500);
       soundEngine.sfxPickup();
       soundEngine.announce("Gift Cannon Power Up!");
-      spawnFloatingText(this, x, y - 24, `CAÑÓN REGALOS LV.${gameState.sleighPower}!`, "#ffca28");
+      spawnFloatingText(this, x, y - 48, `CAÑÓN REGALOS LV.${gameState.sleighPower}!`, "#ffca28");
     } else if (kind === "hallaca") {
       gameState.heal(2);
       gameState.levelHallacas += 1;
       gameState.totalHallacas += 1;
       gameState.addScore(600);
       soundEngine.sfxHeal();
-      spawnFloatingText(this, x, y - 24, "HALLACA AÉREA +2♥!", "#69f0ae");
+      spawnFloatingText(this, x, y - 48, "HALLACA AÉREA +2♥!", "#69f0ae");
     } else {
       gameState.balloons = Math.min(15, gameState.balloons + 3);
       gameState.addScore(400);
       soundEngine.sfxPickup();
-      spawnFloatingText(this, x, y - 24, "+3 MEGA-REGALOS!", "#ff8a80");
+      spawnFloatingText(this, x, y - 48, "+3 MEGA-REGALOS!", "#ff8a80");
     }
     this.hud.refresh("sleigh");
   }
@@ -597,7 +605,7 @@ export class SleighScene extends Phaser.Scene {
 
     if (outcome === "lost_life") {
       gameState.sleighPower = Math.max(1, gameState.sleighPower - 1);
-      spawnFloatingText(this, this.sleigh.x, this.sleigh.y - 54, "¡VIDA PERDIDA!", "#ff5252");
+      spawnFloatingText(this, this.sleigh.x, this.sleigh.y - 108, "¡VIDA PERDIDA!", "#ff5252");
       this.hud.refresh("sleigh");
     } else if (outcome === "game_over") {
       this.stageFinished = true;
@@ -612,7 +620,7 @@ export class SleighScene extends Phaser.Scene {
     for (const grp of [this.playerBullets, this.enemyBullets, this.enemies, this.pickups]) {
       for (const obj of grp.getChildren()) {
         const s = obj as Phaser.Physics.Arcade.Sprite;
-        if (s.x < -160 || s.x > GAME_W + 200 || s.y < -120 || s.y > GAME_H + 120) {
+        if (s.x < -320 || s.x > GAME_W + 400 || s.y < -240 || s.y > GAME_H + 240) {
           s.destroy();
         }
       }

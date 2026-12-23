@@ -3,9 +3,9 @@ import { FONT_ARCADE, FONT_UI, GAME_H, GAME_W, LevelMeta } from "../config/dedic
 import { gameState } from "../config/gameState";
 
 /**
- * Modern HD Arcade HUD (960x540):
- * Crisp high-definition portrait, glossy hearts, sleek weapon/bomb telemetry card,
- * bold golden timer, clear Venezuelan stage badge, and boss health bar.
+ * Full HD 1920x1080 Modern Arcade HUD:
+ * Crystal-clear 120x120 portrait of Ara, glossy 48x44 hearts, crisp telemetry cards,
+ * bold 60px golden timer, and safe margins on all 4 edges.
  */
 export class MetalSlugHud {
   private scene: Phaser.Scene;
@@ -34,157 +34,157 @@ export class MetalSlugHud {
 
     // Top-left Player Card
     const playerPanel = scene.add
-      .rectangle(138, 44, 252, 68, 0x0b1220, 0.78)
-      .setStrokeStyle(2, 0x90a4ae, 0.8);
-    const pFrame = scene.add.rectangle(46, 44, 58, 58, 0x182538).setStrokeStyle(2, 0xffca28);
-    const portrait = scene.add.image(46, 44, "portrait_ara").setDisplaySize(54, 54);
+      .rectangle(282, 88, 512, 136, 0x0b1220, 0.8)
+      .setStrokeStyle(3, 0x90a4ae, 0.85);
+    const pFrame = scene.add.rectangle(94, 88, 120, 120, 0x182538).setStrokeStyle(4, 0xffca28);
+    const portrait = scene.add.image(94, 88, "portrait_ara").setDisplaySize(112, 112);
     this.container.add([playerPanel, pFrame, portrait]);
 
-    // Score & 1UP
-    this.scoreText = scene.add.text(84, 15, "000000", {
+    // Score
+    this.scoreText = scene.add.text(172, 30, "000000", {
       fontFamily: FONT_ARCADE,
-      fontSize: "15px",
+      fontSize: "28px",
       color: "#ffffff",
       stroke: "#000000",
-      strokeThickness: 3,
+      strokeThickness: 6,
     });
     this.container.add(this.scoreText);
 
-    // 5 Glossy Hearts
+    // 5 Glossy 48x44 Hearts
     for (let i = 0; i < gameState.maxHearts; i++) {
-      const h = scene.add.image(96 + i * 28, 45, "hud_heart_full");
+      const h = scene.add.image(196 + i * 56, 90, "hud_heart_full");
       this.heartIcons.push(h);
       this.container.add(h);
     }
 
-    this.livesText = scene.add.text(84, 60, "VIDAS: 3", {
+    this.livesText = scene.add.text(172, 120, "VIDAS: 3", {
       fontFamily: FONT_UI,
-      fontSize: "13px",
+      fontSize: "26px",
       fontStyle: "bold",
       color: "#ffd54f",
       stroke: "#000000",
-      strokeThickness: 3,
+      strokeThickness: 5,
     });
     this.container.add(this.livesText);
 
-    // Sleek Weapon / Bomb Card
+    // Sleek Weapon / Bomb Telemetry Card
     const armsBox = scene.add
-      .rectangle(380, 44, 206, 62, 0x0b1220, 0.78)
-      .setStrokeStyle(2, 0x4fc3f7, 0.75);
+      .rectangle(768, 88, 412, 124, 0x0b1220, 0.8)
+      .setStrokeStyle(3, 0x4fc3f7, 0.8);
     this.container.add(armsBox);
 
-    this.armsLabel = scene.add.text(290, 20, "PISTOLA", {
+    this.armsLabel = scene.add.text(590, 40, "PISTOLA", {
       fontFamily: FONT_UI,
-      fontSize: "13px",
+      fontSize: "26px",
       fontStyle: "bold",
       color: "#80deea",
       stroke: "#000000",
-      strokeThickness: 2,
+      strokeThickness: 4,
     });
-    this.armsVal = scene.add.text(290, 40, "∞", {
+    this.armsVal = scene.add.text(590, 80, "INF", {
       fontFamily: FONT_ARCADE,
-      fontSize: "16px",
+      fontSize: "30px",
       color: "#ffca28",
       stroke: "#000000",
-      strokeThickness: 3,
+      strokeThickness: 6,
     });
 
-    const bombLabel = scene.add.text(398, 20, level.mode === "sleigh" ? "MEGA" : "GLOBOS", {
+    const bombLabel = scene.add.text(804, 40, level.mode === "sleigh" ? "MEGA" : "GLOBOS", {
       fontFamily: FONT_UI,
-      fontSize: "13px",
+      fontSize: "26px",
       fontStyle: "bold",
       color: "#ff8a80",
       stroke: "#000000",
-      strokeThickness: 2,
+      strokeThickness: 4,
     });
-    this.bombVal = scene.add.text(406, 40, "08", {
+    this.bombVal = scene.add.text(820, 80, "08", {
       fontFamily: FONT_ARCADE,
-      fontSize: "16px",
+      fontSize: "30px",
       color: "#ffca28",
       stroke: "#000000",
-      strokeThickness: 3,
+      strokeThickness: 6,
     });
     this.container.add([this.armsLabel, this.armsVal, bombLabel, this.bombVal]);
 
     // Bold Golden Countdown Timer
     this.timerText = scene.add
-      .text(534, 44, "99", {
+      .text(1080, 88, "99", {
         fontFamily: FONT_ARCADE,
-        fontSize: "30px",
+        fontSize: "58px",
         color: "#ffb300",
         stroke: "#2b0d00",
-        strokeThickness: 5,
+        strokeThickness: 10,
       })
       .setOrigin(0.5);
     this.container.add(this.timerText);
 
-    // Right side Stage Badge Pill (plenty of room away from timer & top-right SFX buttons!)
+    // Right-side Stage Badge (safely clear of both Timer & top-right SFX/PAD buttons!)
     const badgeBg = scene.add
-      .rectangle(744, 44, 224, 34, 0x0b1220, 0.74)
-      .setStrokeStyle(1.5, 0xffca28, 0.7);
+      .rectangle(1480, 88, 456, 68, 0x0b1220, 0.78)
+      .setStrokeStyle(3, 0xffca28, 0.75);
     const stageBadge = scene.add
-      .text(744, 44, `${level.code} • ${level.shortLocation}`, {
+      .text(1480, 88, `${level.code} • ${level.shortLocation}`, {
         fontFamily: FONT_UI,
-        fontSize: "14px",
+        fontSize: "28px",
         fontStyle: "bold",
         color: "#ffe082",
         stroke: "#000000",
-        strokeThickness: 3,
+        strokeThickness: 5,
       })
       .setOrigin(0.5);
     this.container.add([badgeBg, stageBadge]);
 
     // Bottom Status Strip
     this.levelText = scene.add
-      .text(GAME_W * 0.48, GAME_H - 18, `${level.code}: ${level.name}`, {
+      .text(GAME_W * 0.48, GAME_H - 36, `${level.code}: ${level.name}`, {
         fontFamily: FONT_UI,
-        fontSize: "14px",
+        fontSize: "28px",
         fontStyle: "bold",
         color: "#eceff1",
         stroke: "#000000",
-        strokeThickness: 3,
+        strokeThickness: 6,
       })
       .setOrigin(0.5);
     this.creditText = scene.add
-      .text(GAME_W - 22, GAME_H - 18, "CREDITS: 03", {
+      .text(GAME_W - 44, GAME_H - 36, "CREDITS: 03", {
         fontFamily: FONT_ARCADE,
-        fontSize: "12px",
+        fontSize: "24px",
         color: "#ffca28",
         stroke: "#000000",
-        strokeThickness: 3,
+        strokeThickness: 6,
       })
       .setOrigin(1, 0.5);
     this.container.add([this.levelText, this.creditText]);
 
     // Boss HP Bar
     this.bossBarBg = scene.add
-      .rectangle(GAME_W / 2, GAME_H - 48, 480, 18, 0x0b101a, 0.9)
-      .setStrokeStyle(2, 0xffca28)
+      .rectangle(GAME_W / 2, GAME_H - 96, 960, 36, 0x0b101a, 0.92)
+      .setStrokeStyle(4, 0xffca28)
       .setVisible(false);
     this.bossBarFill = scene.add
-      .rectangle(GAME_W / 2 - 236, GAME_H - 48, 472, 12, 0xe53935)
+      .rectangle(GAME_W / 2 - 472, GAME_H - 96, 944, 24, 0xe53935)
       .setOrigin(0, 0.5)
       .setVisible(false);
     this.bossNameText = scene.add
-      .text(GAME_W / 2, GAME_H - 72, "", {
+      .text(GAME_W / 2, GAME_H - 144, "", {
         fontFamily: FONT_ARCADE,
-        fontSize: "14px",
+        fontSize: "28px",
         color: "#ffca28",
         stroke: "#000000",
-        strokeThickness: 4,
+        strokeThickness: 7,
       })
       .setOrigin(0.5)
       .setVisible(false);
     this.container.add([this.bossBarBg, this.bossBarFill, this.bossNameText]);
 
-    // Classic blinking "GO! ▶" prompt
+    // Blinking "GO! ▶"
     this.goArrow = scene.add
-      .text(GAME_W - 30, 130, "GO! ▶", {
+      .text(GAME_W - 60, 260, "GO! ▶", {
         fontFamily: FONT_ARCADE,
-        fontSize: "22px",
+        fontSize: "44px",
         color: "#ffca28",
         stroke: "#3e1100",
-        strokeThickness: 5,
+        strokeThickness: 9,
       })
       .setOrigin(1, 0.5)
       .setVisible(false);
@@ -247,7 +247,7 @@ export class MetalSlugHud {
     this.bossBarBg.setVisible(true);
     this.bossBarFill.setVisible(true);
     this.bossNameText.setVisible(true).setText(`JEFE: ${name}`);
-    this.bossBarFill.width = Math.max(0, 472 * Phaser.Math.Clamp(ratio, 0, 1));
+    this.bossBarFill.width = Math.max(0, 944 * Phaser.Math.Clamp(ratio, 0, 1));
   }
 
   hideBossBar(): void {
@@ -258,37 +258,37 @@ export class MetalSlugHud {
 
   showBanner(title: string, subtitle: string, color = "#ffca28", duration = 2000): void {
     const bg = this.scene.add
-      .rectangle(GAME_W / 2, GAME_H / 2 - 20, GAME_W, 114, 0x080d18, 0.82)
+      .rectangle(GAME_W / 2, GAME_H / 2 - 40, GAME_W, 228, 0x080d18, 0.84)
       .setScrollFactor(0)
       .setDepth(120);
     const lineTop = this.scene.add
-      .rectangle(GAME_W / 2, GAME_H / 2 - 77, GAME_W, 3, 0xffca28, 0.85)
+      .rectangle(GAME_W / 2, GAME_H / 2 - 154, GAME_W, 6, 0xffca28, 0.88)
       .setScrollFactor(0)
       .setDepth(121);
     const lineBot = this.scene.add
-      .rectangle(GAME_W / 2, GAME_H / 2 + 37, GAME_W, 3, 0xffca28, 0.85)
+      .rectangle(GAME_W / 2, GAME_H / 2 + 74, GAME_W, 6, 0xffca28, 0.88)
       .setScrollFactor(0)
       .setDepth(121);
 
     const t1 = this.scene.add
-      .text(GAME_W / 2, GAME_H / 2 - 36, title, {
+      .text(GAME_W / 2, GAME_H / 2 - 72, title, {
         fontFamily: FONT_ARCADE,
-        fontSize: "28px",
+        fontSize: "56px",
         color,
         stroke: "#111111",
-        strokeThickness: 6,
+        strokeThickness: 12,
       })
       .setOrigin(0.5)
       .setScrollFactor(0)
       .setDepth(122);
     const t2 = this.scene.add
-      .text(GAME_W / 2, GAME_H / 2 + 12, subtitle, {
+      .text(GAME_W / 2, GAME_H / 2 + 24, subtitle, {
         fontFamily: FONT_UI,
-        fontSize: "18px",
+        fontSize: "36px",
         fontStyle: "bold",
         color: "#ffffff",
         stroke: "#000000",
-        strokeThickness: 4,
+        strokeThickness: 7,
       })
       .setOrigin(0.5)
       .setScrollFactor(0)

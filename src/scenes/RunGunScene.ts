@@ -84,20 +84,24 @@ export class RunGunScene extends Phaser.Scene {
     this.physics.world.setBounds(0, 0, worldW, GAME_H);
     this.cameras.main.setBounds(0, 0, worldW, GAME_H);
 
-    // Seamless HD 960x540 Venezuelan parallax backdrop
+    // Native 1920x1080 seamless panorama + safety tileScale lock so it can NEVER repeat vertically!
     this.bgTile = this.add
       .tileSprite(0, 0, GAME_W, GAME_H, this.level.bgKey)
       .setOrigin(0, 0)
       .setScrollFactor(0)
       .setDepth(0);
+    const bgSource = this.textures.get(this.level.bgKey).getSourceImage() as HTMLImageElement;
+    if (bgSource?.height) {
+      const scaleY = GAME_H / bgSource.height;
+      this.bgTile.setTileScale(scaleY, scaleY);
+    }
 
-    // Subtle festive snow / tropical sparkles
-    for (let i = 0; i < 30; i++) {
+    for (let i = 0; i < 34; i++) {
       const flake = this.add
         .circle(
           Math.random() * GAME_W,
-          Math.random() * (GAME_H - 90),
-          1.5 + Math.random() * 1.5,
+          Math.random() * (GAME_H - 180),
+          2.5 + Math.random() * 2.5,
           this.level.id === 1 ? 0xfff8e1 : 0xe3f2fd,
           0.65
         )
@@ -106,32 +110,32 @@ export class RunGunScene extends Phaser.Scene {
       this.snowParticles.push(flake);
     }
 
-    // HD Ground tiles (128x84)
+    // 1080p Ground tiles (256x168)
     this.groundGroup = this.physics.add.staticGroup();
     const groundKey = this.level.id === 1 ? "ground_l1" : "ground_l2";
-    for (let x = 64; x < worldW + 128; x += 128) {
-      const tile = this.groundGroup.create(x, this.level.groundY + 42, groundKey) as Phaser.Physics.Arcade.Sprite;
+    for (let x = 128; x < worldW + 256; x += 256) {
+      const tile = this.groundGroup.create(x, this.level.groundY + 84, groundKey) as Phaser.Physics.Arcade.Sprite;
       tile.setDepth(10);
       tile.refreshBody();
     }
 
-    // Decorative sandbags along the stage
-    const sandbagXs = [580, 1340, 2120, 2940, 3720, 4340];
+    // Decorative sandbags
+    const sandbagXs = [1160, 2680, 4240, 5880, 7440, 8680];
     for (const sx of sandbagXs) {
-      this.add.image(sx, this.level.groundY - 22, "prop_sandbag").setDepth(12);
+      this.add.image(sx, this.level.groundY - 44, "prop_sandbag").setDepth(12);
     }
 
-    // Destructible Christmas supply crates (also jumpable!)
+    // Destructible Christmas supply crates
     this.crateGroup = this.physics.add.staticGroup();
     const crateSpots: Array<{ x: number; drop: PickupData["kind"] }> = [
-      { x: 760, drop: "weapon_w" },
-      { x: 1640, drop: "hallaca" },
-      { x: 2440, drop: "weapon_b" },
-      { x: 3320, drop: "pandejamon" },
-      { x: 4060, drop: "weapon_w" },
+      { x: 1520, drop: "weapon_w" },
+      { x: 3280, drop: "hallaca" },
+      { x: 4880, drop: "weapon_b" },
+      { x: 6640, drop: "pandejamon" },
+      { x: 8120, drop: "weapon_w" },
     ];
     for (const c of crateSpots) {
-      const crate = this.crateGroup.create(c.x, this.level.groundY - 34, "prop_crate") as Phaser.Physics.Arcade.Sprite;
+      const crate = this.crateGroup.create(c.x, this.level.groundY - 68, "prop_crate") as Phaser.Physics.Arcade.Sprite;
       crate.setDepth(15);
       crate.setData("hp", 3);
       crate.setData("drop", c.drop);
@@ -141,29 +145,28 @@ export class RunGunScene extends Phaser.Scene {
     // Rescuable Santa Elves
     this.elves = this.physics.add.group({ allowGravity: true });
     const elfSpots: Array<{ x: number; drop: PickupData["kind"] }> = [
-      { x: 1140, drop: "weapon_w" },
-      { x: 2740, drop: "weapon_b" },
-      { x: 3880, drop: "pandejamon" },
+      { x: 2280, drop: "weapon_w" },
+      { x: 5480, drop: "weapon_b" },
+      { x: 7760, drop: "pandejamon" },
     ];
     for (const e of elfSpots) {
-      const elf = this.elves.create(e.x, this.level.groundY - 46, "elf_tied") as Phaser.Physics.Arcade.Sprite;
+      const elf = this.elves.create(e.x, this.level.groundY - 92, "elf_tied") as Phaser.Physics.Arcade.Sprite;
       elf.setDepth(20);
       elf.setData("rescued", false);
       elf.setData("drop", e.drop);
-      elf.body?.setSize(56, 70);
+      elf.body?.setSize(112, 140);
     }
 
-    // Groups
     this.playerBullets = this.physics.add.group({ allowGravity: false });
     this.enemyBullets = this.physics.add.group({ allowGravity: false });
     this.enemies = this.physics.add.group({ allowGravity: true });
     this.pickups = this.physics.add.group({ allowGravity: true });
 
-    // Player (Ara HD 116x116)
-    this.player = this.physics.add.sprite(130, this.level.groundY - 64, "ara_idle").setDepth(30);
+    // Player (Ara 240x240 Full HD 1080p!)
+    this.player = this.physics.add.sprite(260, this.level.groundY - 128, "ara_idle").setDepth(30);
     this.player.setCollideWorldBounds(true);
-    this.player.body?.setSize(48, 94);
-    this.player.body?.setOffset(34, 22);
+    this.player.body?.setSize(100, 194);
+    this.player.body?.setOffset(70, 46);
 
     // Collisions
     this.physics.add.collider(this.player, this.groundGroup);
@@ -207,7 +210,7 @@ export class RunGunScene extends Phaser.Scene {
     });
 
     this.cameras.main.startFollow(this.player, true, 0.14, 0.14);
-    this.cameras.main.setDeadzone(90, 400);
+    this.cameras.main.setDeadzone(180, 800);
 
     this.inputMgr = new InputManager(this);
     this.hud = new MetalSlugHud(this, this.level);
@@ -239,13 +242,12 @@ export class RunGunScene extends Phaser.Scene {
       if (this.invulnTimer <= 0) this.player.setAlpha(1);
     }
 
-    // Parallax scrolling HD backdrop
     this.bgTile.tilePositionX = this.cameras.main.scrollX * 0.35;
 
     for (const f of this.snowParticles) {
-      f.y += delta * 0.04;
-      f.x -= delta * 0.022;
-      if (f.y > GAME_H - 80) f.y = 0;
+      f.y += delta * 0.08;
+      f.x -= delta * 0.044;
+      if (f.y > GAME_H - 160) f.y = 0;
       if (f.x < 0) f.x = GAME_W;
     }
 
@@ -260,18 +262,18 @@ export class RunGunScene extends Phaser.Scene {
     this.paused = !this.paused;
     this.physics.world.isPaused = this.paused;
     if (this.paused) {
-      const box = this.add.rectangle(GAME_W / 2, GAME_H / 2, 460, 160, 0x0b101d, 0.92).setStrokeStyle(3, 0xffca28);
+      const box = this.add.rectangle(GAME_W / 2, GAME_H / 2, 920, 320, 0x0b101d, 0.92).setStrokeStyle(6, 0xffca28);
       const t1 = this.add
-        .text(GAME_W / 2, GAME_H / 2 - 28, "PAUSA", {
+        .text(GAME_W / 2, GAME_H / 2 - 56, "PAUSA", {
           fontFamily: FONT_ARCADE,
-          fontSize: "28px",
+          fontSize: "56px",
           color: "#ffca28",
         })
         .setOrigin(0.5);
       const t2 = this.add
-        .text(GAME_W / 2, GAME_H / 2 + 28, "PRESIONA ESC O P PARA CONTINUAR", {
+        .text(GAME_W / 2, GAME_H / 2 + 56, "PRESIONA ESC O P PARA CONTINUAR", {
           fontFamily: FONT_UI,
-          fontSize: "17px",
+          fontSize: "34px",
           fontStyle: "bold",
           color: "#ffffff",
         })
@@ -290,7 +292,7 @@ export class RunGunScene extends Phaser.Scene {
     this.isCrouching = onGround && ctrl.down;
     this.isAimingUp = ctrl.up && !this.isCrouching;
 
-    const speed = this.isCrouching ? 130 : 300;
+    const speed = this.isCrouching ? 260 : 600;
     if (ctrl.left) {
       body.setVelocityX(-speed);
       this.facing = -1;
@@ -304,41 +306,41 @@ export class RunGunScene extends Phaser.Scene {
     }
 
     if (this.bossTriggered) {
-      const minX = this.level.lengthPx - GAME_W + 42;
+      const minX = this.level.lengthPx - GAME_W + 84;
       if (this.player.x < minX) this.player.x = minX;
     }
 
     if (ctrl.jumpJustPressed && onGround) {
-      body.setVelocityY(-685);
+      body.setVelocityY(-1370);
       soundEngine.sfxJump();
     }
 
     if (!onGround) {
       this.player.anims.stop();
       this.player.setTexture("ara_jump");
-      body.setSize(48, 86);
-      body.setOffset(34, 26);
+      body.setSize(100, 176);
+      body.setOffset(70, 54);
     } else if (this.isCrouching) {
       this.player.anims.stop();
       this.player.setTexture("ara_crouch");
-      body.setSize(54, 64);
-      body.setOffset(31, 30);
+      body.setSize(112, 134);
+      body.setOffset(64, 62);
     } else if (this.isAimingUp) {
       this.player.anims.stop();
       this.player.setTexture("ara_aim_up");
-      body.setSize(48, 94);
-      body.setOffset(34, 30);
-    } else if (Math.abs(body.velocity.x) > 15) {
+      body.setSize(100, 194);
+      body.setOffset(70, 62);
+    } else if (Math.abs(body.velocity.x) > 30) {
       if (!this.player.anims.isPlaying || this.player.anims.currentAnim?.key !== "ara_run") {
         this.player.play("ara_run", true);
       }
-      body.setSize(48, 94);
-      body.setOffset(34, 22);
+      body.setSize(100, 194);
+      body.setOffset(70, 46);
     } else {
       this.player.anims.stop();
       this.player.setTexture("ara_idle");
-      body.setSize(48, 94);
-      body.setOffset(34, 22);
+      body.setSize(100, 194);
+      body.setOffset(70, 46);
     }
 
     const wantsFire = gameState.weapon === "machinegun" ? ctrl.fire : ctrl.fireJustPressed || ctrl.fire;
@@ -353,12 +355,12 @@ export class RunGunScene extends Phaser.Scene {
 
   private firePrimaryWeapon(): void {
     const weapon = gameState.weapon;
-    const ox = this.isAimingUp ? this.player.x + this.facing * 10 : this.player.x + this.facing * 46;
+    const ox = this.isAimingUp ? this.player.x + this.facing * 20 : this.player.x + this.facing * 94;
     const oy = this.isAimingUp
-      ? this.player.y - 54
+      ? this.player.y - 110
       : this.isCrouching
-      ? this.player.y + 8
-      : this.player.y - 6;
+      ? this.player.y + 16
+      : this.player.y - 14;
 
     if (weapon === "pistol") {
       this.fireCooldown = 185;
@@ -367,24 +369,24 @@ export class RunGunScene extends Phaser.Scene {
       b.setData("dmg", 1);
       if (this.isAimingUp) {
         b.setAngle(-90);
-        b.setVelocity(0, -780);
+        b.setVelocity(0, -1560);
       } else {
         b.setFlipX(this.facing < 0);
-        b.setVelocity(this.facing * 780, 0);
+        b.setVelocity(this.facing * 1560, 0);
       }
       soundEngine.sfxPistol();
     } else if (weapon === "machinegun") {
       this.fireCooldown = 78;
-      const spread = (Math.random() - 0.5) * 95;
+      const spread = (Math.random() - 0.5) * 190;
       const b = this.playerBullets.create(ox, oy, "proj_water_mg") as Phaser.Physics.Arcade.Sprite;
       b.setDepth(35);
       b.setData("dmg", 1.5);
       if (this.isAimingUp) {
         b.setAngle(-90);
-        b.setVelocity(spread, -880);
+        b.setVelocity(spread, -1760);
       } else {
         b.setFlipX(this.facing < 0);
-        b.setVelocity(this.facing * 880, spread);
+        b.setVelocity(this.facing * 1760, spread);
       }
       soundEngine.sfxMachineGun();
       gameState.consumeAmmo();
@@ -397,11 +399,11 @@ export class RunGunScene extends Phaser.Scene {
       b.setData("isBalloon", true);
       const body = b.body as Phaser.Physics.Arcade.Body;
       body.setAllowGravity(true);
-      body.setGravityY(950);
+      body.setGravityY(1900);
       if (this.isAimingUp) {
-        body.setVelocity(this.facing * 110, -700);
+        body.setVelocity(this.facing * 220, -1400);
       } else {
-        body.setVelocity(this.facing * 540, -330);
+        body.setVelocity(this.facing * 1080, -660);
       }
       soundEngine.sfxBalloonLaunch();
       gameState.consumeAmmo();
@@ -414,8 +416,8 @@ export class RunGunScene extends Phaser.Scene {
     gameState.balloons -= 1;
     this.bombCooldown = 320;
     const b = this.playerBullets.create(
-      this.player.x + this.facing * 32,
-      this.player.y - 22,
+      this.player.x + this.facing * 64,
+      this.player.y - 44,
       "proj_balloon"
     ) as Phaser.Physics.Arcade.Sprite;
     b.setDepth(36);
@@ -424,8 +426,8 @@ export class RunGunScene extends Phaser.Scene {
     b.setData("isBalloon", true);
     const body = b.body as Phaser.Physics.Arcade.Body;
     body.setAllowGravity(true);
-    body.setGravityY(1250);
-    body.setVelocity(this.facing * 420, -470);
+    body.setGravityY(2500);
+    body.setVelocity(this.facing * 840, -940);
     soundEngine.sfxBalloonLaunch();
     this.hud.refresh("rungun");
   }
@@ -443,13 +445,13 @@ export class RunGunScene extends Phaser.Scene {
     for (const obj of this.enemies.getChildren()) {
       const e = obj as Phaser.Physics.Arcade.Sprite;
       if (!e.active) continue;
-      if (Phaser.Math.Distance.Between(bx, by, e.x, e.y) <= 155) {
+      if (Phaser.Math.Distance.Between(bx, by, e.x, e.y) <= 310) {
         this.damageEnemy(e, dmg);
       }
     }
 
     if (this.boss && !this.boss.defeated && this.boss.sprite.active) {
-      if (Phaser.Math.Distance.Between(bx, by, this.boss.sprite.x, this.boss.sprite.y) <= 215) {
+      if (Phaser.Math.Distance.Between(bx, by, this.boss.sprite.x, this.boss.sprite.y) <= 430) {
         this.damageBoss(dmg);
       }
     }
@@ -460,18 +462,18 @@ export class RunGunScene extends Phaser.Scene {
     const zones =
       this.level.id === 1
         ? [
-            { x: 350, list: ["soldier", "soldier", "charger"] as const },
-            { x: 1180, list: ["soldier", "heli", "charger"] as const },
-            { x: 2020, list: ["soldier", "soldier", "heli", "charger"] as const },
-            { x: 2900, list: ["charger", "soldier", "heli", "soldier"] as const },
-            { x: 3680, list: ["soldier", "charger", "heli", "soldier"] as const },
+            { x: 700, list: ["soldier", "soldier", "charger"] as const },
+            { x: 2360, list: ["soldier", "heli", "charger"] as const },
+            { x: 4040, list: ["soldier", "soldier", "heli", "charger"] as const },
+            { x: 5800, list: ["charger", "soldier", "heli", "soldier"] as const },
+            { x: 7360, list: ["soldier", "charger", "heli", "soldier"] as const },
           ]
         : [
-            { x: 350, list: ["skater", "soldier", "skater"] as const },
-            { x: 1240, list: ["soldier", "heli", "skater", "charger"] as const },
-            { x: 2160, list: ["skater", "skater", "heli", "soldier"] as const },
-            { x: 3120, list: ["soldier", "skater", "heli", "charger"] as const },
-            { x: 4040, list: ["skater", "heli", "soldier", "skater"] as const },
+            { x: 700, list: ["skater", "soldier", "skater"] as const },
+            { x: 2480, list: ["soldier", "heli", "skater", "charger"] as const },
+            { x: 4320, list: ["skater", "skater", "heli", "soldier"] as const },
+            { x: 6240, list: ["soldier", "skater", "heli", "charger"] as const },
+            { x: 8080, list: ["skater", "heli", "soldier", "skater"] as const },
           ];
 
     zones.forEach((z, idx) => {
@@ -482,7 +484,7 @@ export class RunGunScene extends Phaser.Scene {
             if (!this.stageFinished) {
               this.spawnEnemy(
                 kind,
-                Math.min(this.level.lengthPx - 80, this.cameras.main.scrollX + GAME_W + 60 + i * 64)
+                Math.min(this.level.lengthPx - 160, this.cameras.main.scrollX + GAME_W + 120 + i * 128)
               );
             }
           });
@@ -490,7 +492,7 @@ export class RunGunScene extends Phaser.Scene {
       }
     });
 
-    const bossLine = this.level.lengthPx - GAME_W + 140;
+    const bossLine = this.level.lengthPx - GAME_W + 280;
     if (!this.bossTriggered && px >= bossLine) {
       this.startBossFight();
     }
@@ -498,7 +500,7 @@ export class RunGunScene extends Phaser.Scene {
 
   private spawnEnemy(kind: EnemyData["kind"], x: number): void {
     const isAir = kind === "heli";
-    const y = isAir ? 130 + Math.random() * 75 : this.level.groundY - 56;
+    const y = isAir ? 260 + Math.random() * 150 : this.level.groundY - 112;
     const tex =
       kind === "heli"
         ? "capy_heli"
@@ -513,10 +515,10 @@ export class RunGunScene extends Phaser.Scene {
     const body = e.body as Phaser.Physics.Arcade.Body;
     if (isAir) {
       body.setAllowGravity(false);
-      body.setSize(104, 68);
+      body.setSize(212, 136);
     } else {
-      body.setSize(62, 82);
-      body.setOffset(18, 16);
+      body.setSize(128, 168);
+      body.setOffset(38, 34);
       if (kind === "soldier" || kind === "charger") {
         e.play("capy_walk", true);
       }
@@ -544,18 +546,18 @@ export class RunGunScene extends Phaser.Scene {
 
       if (ai.kind === "heli") {
         ai.phase += delta * 0.004;
-        e.y = ai.baseY + Math.sin(ai.phase) * 30;
-        body.setVelocityX(dx < -200 ? -120 : dx > 200 ? 120 : -40);
+        e.y = ai.baseY + Math.sin(ai.phase) * 60;
+        body.setVelocityX(dx < -400 ? -240 : dx > 400 ? 240 : -80);
         e.setFlipX(dx > 0);
       } else if (ai.kind === "skater") {
-        body.setVelocityX(dx < 0 ? -220 : 220);
+        body.setVelocityX(dx < 0 ? -440 : 440);
         e.setFlipX(dx > 0);
       } else if (ai.kind === "charger") {
-        body.setVelocityX(dx < 0 ? -155 : 155);
+        body.setVelocityX(dx < 0 ? -310 : 310);
         e.setFlipX(dx > 0);
       } else {
-        if (dist > 320) {
-          body.setVelocityX(dx < 0 ? -96 : 96);
+        if (dist > 640) {
+          body.setVelocityX(dx < 0 ? -192 : 192);
         } else {
           body.setVelocityX(0);
         }
@@ -563,12 +565,12 @@ export class RunGunScene extends Phaser.Scene {
       }
 
       ai.shootTimer -= delta;
-      if (ai.shootTimer <= 0 && dist < 780) {
+      if (ai.shootTimer <= 0 && dist < 1560) {
         ai.shootTimer = ai.kind === "heli" ? 1350 : 1550 + Math.random() * 500;
         this.fireEnemyBullet(e.x, e.y, ai.kind === "heli");
       }
 
-      if (e.x < this.cameras.main.scrollX - 240) {
+      if (e.x < this.cameras.main.scrollX - 480) {
         e.destroy();
       }
     }
@@ -579,10 +581,10 @@ export class RunGunScene extends Phaser.Scene {
     b.setDepth(34);
     if (aimed) {
       const angle = Phaser.Math.Angle.Between(x, y, this.player.x, this.player.y);
-      b.setVelocity(Math.cos(angle) * 330, Math.sin(angle) * 330);
+      b.setVelocity(Math.cos(angle) * 660, Math.sin(angle) * 660);
     } else {
       const dir = this.player.x < x ? -1 : 1;
-      b.setVelocity(dir * 330, -35);
+      b.setVelocity(dir * 660, -70);
     }
   }
 
@@ -599,15 +601,15 @@ export class RunGunScene extends Phaser.Scene {
 
     const bossKey = this.level.id === 1 ? "boss1_boat" : "boss2_mech";
     const maxHp = this.level.id === 1 ? 65 : 85;
-    const spawnX = this.level.lengthPx + 170;
-    const spawnY = this.level.id === 1 ? this.level.groundY - 116 : this.level.groundY - 124;
+    const spawnX = this.level.lengthPx + 340;
+    const spawnY = this.level.id === 1 ? this.level.groundY - 232 : this.level.groundY - 248;
 
     const sprite = this.physics.add.sprite(spawnX, spawnY, bossKey).setDepth(26);
     const body = sprite.body as Phaser.Physics.Arcade.Body;
     body.setAllowGravity(false);
     body.setImmovable(true);
-    body.setSize(244, 186);
-    body.setOffset(38, 44);
+    body.setSize(488, 372);
+    body.setOffset(76, 88);
 
     this.boss = {
       sprite,
@@ -621,7 +623,7 @@ export class RunGunScene extends Phaser.Scene {
 
     this.tweens.add({
       targets: sprite,
-      x: this.level.lengthPx - 180,
+      x: this.level.lengthPx - 360,
       duration: 1500,
       ease: "Cubic.easeOut",
     });
@@ -653,14 +655,14 @@ export class RunGunScene extends Phaser.Scene {
     bs.phase += delta * 0.0028;
 
     if (this.level.id === 1) {
-      s.y = this.level.groundY - 118 + Math.sin(bs.phase * 1.4) * 16;
+      s.y = this.level.groundY - 236 + Math.sin(bs.phase * 1.4) * 32;
     } else {
-      const baseX = this.level.lengthPx - 196;
-      s.x = baseX + Math.sin(bs.phase * 0.9) * 72;
+      const baseX = this.level.lengthPx - 392;
+      s.x = baseX + Math.sin(bs.phase * 0.9) * 144;
     }
 
     if (bs.hp < bs.maxHp * 0.5 && Math.random() < 0.08) {
-      spawnExplosion(this, s.x + (Math.random() - 0.5) * 130, s.y + (Math.random() - 0.5) * 90, false);
+      spawnExplosion(this, s.x + (Math.random() - 0.5) * 260, s.y + (Math.random() - 0.5) * 180, false);
     }
 
     bs.attackTimer -= delta;
@@ -668,16 +670,16 @@ export class RunGunScene extends Phaser.Scene {
       const rage = bs.hp < bs.maxHp * 0.45 ? 0.72 : 1;
       bs.attackTimer = (this.level.id === 1 ? 1450 : 1250) * rage;
 
-      const shell = this.enemyBullets.create(s.x - 116, s.y - 14, "proj_boss_shell") as Phaser.Physics.Arcade.Sprite;
+      const shell = this.enemyBullets.create(s.x - 232, s.y - 28, "proj_boss_shell") as Phaser.Physics.Arcade.Sprite;
       shell.setDepth(35);
-      const angle = Phaser.Math.Angle.Between(shell.x, shell.y, this.player.x, this.player.y - 12);
-      shell.setVelocity(Math.cos(angle) * 390, Math.sin(angle) * 390);
+      const angle = Phaser.Math.Angle.Between(shell.x, shell.y, this.player.x, this.player.y - 24);
+      shell.setVelocity(Math.cos(angle) * 780, Math.sin(angle) * 780);
       soundEngine.sfxExplosion(false);
 
       if (bs.hp < bs.maxHp * 0.65) {
-        const s2 = this.enemyBullets.create(s.x - 100, s.y - 48, "proj_enemy_snow") as Phaser.Physics.Arcade.Sprite;
+        const s2 = this.enemyBullets.create(s.x - 200, s.y - 96, "proj_enemy_snow") as Phaser.Physics.Arcade.Sprite;
         s2.setDepth(35);
-        s2.setVelocity(-360, -120);
+        s2.setVelocity(-720, -240);
       }
     }
 
@@ -685,12 +687,12 @@ export class RunGunScene extends Phaser.Scene {
     if (bs.subTimer <= 0) {
       bs.subTimer = 4600;
       if (this.enemies.countActive(true) < 2) {
-        this.spawnEnemy(this.level.id === 1 ? "charger" : "skater", s.x - 80);
+        this.spawnEnemy(this.level.id === 1 ? "charger" : "skater", s.x - 160);
       }
       if (Math.random() < 0.45) {
         const drop: PickupData["kind"] =
           gameState.hearts <= 2 ? "hallaca" : Math.random() < 0.5 ? "weapon_w" : "weapon_b";
-        this.spawnPickup(this.level.lengthPx - GAME_W + 160 + Math.random() * 320, 96, drop);
+        this.spawnPickup(this.level.lengthPx - GAME_W + 320 + Math.random() * 640, 192, drop);
       }
     }
   }
@@ -727,8 +729,8 @@ export class RunGunScene extends Phaser.Scene {
       this.time.delayedCall(i * 220, () => {
         spawnExplosion(
           this,
-          bx + (Math.random() - 0.5) * 190,
-          by + (Math.random() - 0.5) * 150,
+          bx + (Math.random() - 0.5) * 380,
+          by + (Math.random() - 0.5) * 300,
           i === 7
         );
         soundEngine.sfxExplosion(i === 7);
@@ -764,7 +766,7 @@ export class RunGunScene extends Phaser.Scene {
       const drop = crate.getData("drop") as PickupData["kind"];
       spawnExplosion(this, crate.x, crate.y, false);
       soundEngine.sfxExplosion(false);
-      this.spawnPickup(crate.x, crate.y - 18, drop);
+      this.spawnPickup(crate.x, crate.y - 36, drop);
       crate.destroy();
     }
   }
@@ -794,10 +796,10 @@ export class RunGunScene extends Phaser.Scene {
       this.hud.refresh("rungun");
       spawnExplosion(this, e.x, e.y, ai.kind === "heli");
       soundEngine.sfxExplosion(ai.kind === "heli");
-      spawnFloatingText(this, e.x, e.y - 28, `+${pts}`);
+      spawnFloatingText(this, e.x, e.y - 56, `+${pts}`);
 
       if (Math.random() < 0.24) {
-        this.spawnPickup(e.x, e.y - 14, Math.random() < 0.5 ? "balloon_pack" : "hallaca");
+        this.spawnPickup(e.x, e.y - 28, Math.random() < 0.5 ? "balloon_pack" : "hallaca");
       }
       e.destroy();
     }
@@ -814,15 +816,15 @@ export class RunGunScene extends Phaser.Scene {
 
     soundEngine.sfxElfRescue();
     soundEngine.announce("Thank you!");
-    spawnFloatingText(this, elf.x, elf.y - 46, "¡GRACIAS! +500", "#69f0ae");
+    spawnFloatingText(this, elf.x, elf.y - 92, "¡GRACIAS! +500", "#69f0ae");
 
     const drop = elf.getData("drop") as PickupData["kind"];
-    this.spawnPickup(elf.x + 32, elf.y - 24, drop);
+    this.spawnPickup(elf.x + 64, elf.y - 48, drop);
 
     this.time.delayedCall(750, () => {
       if (!elf.active) return;
       elf.setFlipX(true);
-      (elf.body as Phaser.Physics.Arcade.Body).setVelocityX(-240);
+      (elf.body as Phaser.Physics.Arcade.Body).setVelocityX(-480);
       this.time.delayedCall(2500, () => elf.active && elf.destroy());
     });
   }
@@ -839,7 +841,7 @@ export class RunGunScene extends Phaser.Scene {
     item.setDepth(25);
     item.setData("pickup", { kind } as PickupData);
     item.setBounceY(0.35);
-    item.setVelocityY(-240);
+    item.setVelocityY(-480);
   }
 
   private collectPickup(item: Phaser.Physics.Arcade.Sprite): void {
@@ -854,31 +856,31 @@ export class RunGunScene extends Phaser.Scene {
       gameState.totalHallacas += 1;
       gameState.addScore(500);
       soundEngine.sfxHeal();
-      spawnFloatingText(this, x, y - 22, "HALLACA! +1♥", "#69f0ae");
+      spawnFloatingText(this, x, y - 44, "HALLACA! +1♥", "#69f0ae");
     } else if (data.kind === "pandejamon") {
       gameState.heal(2);
       gameState.levelHallacas += 1;
       gameState.totalHallacas += 1;
       gameState.addScore(800);
       soundEngine.sfxHeal();
-      spawnFloatingText(this, x, y - 22, "PAN DE JAMÓN! +2♥", "#ffd54f");
+      spawnFloatingText(this, x, y - 44, "PAN DE JAMÓN! +2♥", "#ffd54f");
     } else if (data.kind === "weapon_w") {
       gameState.giveWeapon("machinegun" as WeaponType);
       gameState.addScore(300);
       soundEngine.sfxPickup();
       soundEngine.announce("Water Machine Gun!");
-      spawnFloatingText(this, x, y - 22, "AMETRALLADORA [W]!", "#4fc3f7");
+      spawnFloatingText(this, x, y - 44, "AMETRALLADORA [W]!", "#4fc3f7");
     } else if (data.kind === "weapon_b") {
       gameState.giveWeapon("launcher" as WeaponType);
       gameState.addScore(300);
       soundEngine.sfxPickup();
       soundEngine.announce("Water Balloon Launcher!");
-      spawnFloatingText(this, x, y - 22, "LANZA GLOBOS [B]!", "#ce93d8");
+      spawnFloatingText(this, x, y - 44, "LANZA GLOBOS [B]!", "#ce93d8");
     } else {
       gameState.balloons = Math.min(20, gameState.balloons + 5);
       gameState.addScore(200);
       soundEngine.sfxPickup();
-      spawnFloatingText(this, x, y - 22, "+5 GLOBOS!", "#80deea");
+      spawnFloatingText(this, x, y - 44, "+5 GLOBOS!", "#80deea");
     }
     this.hud.refresh("rungun");
   }
@@ -893,8 +895,8 @@ export class RunGunScene extends Phaser.Scene {
     this.hud.refresh("rungun");
 
     if (outcome === "lost_life") {
-      spawnFloatingText(this, this.player.x, this.player.y - 54, "¡VIDA PERDIDA!", "#ff5252");
-      (this.player.body as Phaser.Physics.Arcade.Body).setVelocityY(-400);
+      spawnFloatingText(this, this.player.x, this.player.y - 108, "¡VIDA PERDIDA!", "#ff5252");
+      (this.player.body as Phaser.Physics.Arcade.Body).setVelocityY(-800);
     } else if (outcome === "game_over") {
       this.stageFinished = true;
       soundEngine.stopMusic();
@@ -905,12 +907,12 @@ export class RunGunScene extends Phaser.Scene {
   }
 
   private cleanupProjectiles(): void {
-    const camL = this.cameras.main.scrollX - 90;
-    const camR = this.cameras.main.scrollX + GAME_W + 90;
+    const camL = this.cameras.main.scrollX - 180;
+    const camR = this.cameras.main.scrollX + GAME_W + 180;
     for (const grp of [this.playerBullets, this.enemyBullets]) {
       for (const obj of grp.getChildren()) {
         const s = obj as Phaser.Physics.Arcade.Sprite;
-        if (s.x < camL || s.x > camR || s.y < -60 || s.y > GAME_H + 60) {
+        if (s.x < camL || s.x > camR || s.y < -120 || s.y > GAME_H + 120) {
           s.destroy();
         }
       }

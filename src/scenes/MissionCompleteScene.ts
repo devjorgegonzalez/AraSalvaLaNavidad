@@ -24,21 +24,21 @@ export class MissionCompleteScene extends Phaser.Scene {
     gameState.addScore(noDeathBonus + elfBonus + hallacaBonus);
 
     this.add
-      .rectangle(GAME_W / 2, GAME_H / 2, 800, 430, 0x101a2d, 0.96)
-      .setStrokeStyle(3, 0xffca28);
+      .rectangle(GAME_W / 2, GAME_H / 2, 1600, 860, 0x101a2d, 0.96)
+      .setStrokeStyle(6, 0xffca28);
 
     this.add
-      .text(GAME_W / 2, 102, `¡${lvl.code} COMPLETADO!`, {
+      .text(GAME_W / 2, 204, `¡${lvl.code} COMPLETADO!`, {
         fontFamily: FONT_ARCADE,
-        fontSize: "26px",
+        fontSize: "52px",
         color: "#69f0ae",
         stroke: "#000000",
-        strokeThickness: 5,
+        strokeThickness: 10,
       })
       .setOrigin(0.5);
 
-    this.add.rectangle(196, 250, 148, 148, 0x1a283e).setStrokeStyle(3, 0xffca28);
-    this.add.image(196, 250, "portrait_ara").setDisplaySize(140, 140);
+    this.add.rectangle(392, 500, 304, 304, 0x1a283e).setStrokeStyle(6, 0xffca28);
+    this.add.image(392, 500, "portrait_ara").setDisplaySize(288, 288);
 
     const summary = [
       `DUENDES RESCATADOS :  ${gameState.levelElves}   (+${elfBonus})`,
@@ -48,12 +48,12 @@ export class MissionCompleteScene extends Phaser.Scene {
       `PUNTAJE TOTAL      :  ${String(gameState.score).padStart(6, "0")}`,
     ].join("\n");
 
-    this.add.text(302, 178, summary, {
+    this.add.text(604, 356, summary, {
       fontFamily: FONT_UI,
-      fontSize: "21px",
+      fontSize: "42px",
       fontStyle: "bold",
       color: "#fff8e1",
-      lineSpacing: 12,
+      lineSpacing: 24,
     });
 
     const nextName =
@@ -62,18 +62,18 @@ export class MissionCompleteScene extends Phaser.Scene {
         : "MISIÓN FINAL: NIVEL 3 — TRINEO VOLADOR EN LA GRAN SABANA";
 
     this.add
-      .text(GAME_W / 2, 374, nextName, {
+      .text(GAME_W / 2, 748, nextName, {
         fontFamily: FONT_UI,
-        fontSize: "17px",
+        fontSize: "34px",
         fontStyle: "bold",
         color: "#4fc3f7",
       })
       .setOrigin(0.5);
 
     const contBtn = this.add
-      .text(GAME_W / 2, 436, "▶ CONTINUAR (ENTER / CLIC)", {
+      .text(GAME_W / 2, 872, "▶ CONTINUAR (ENTER / CLIC)", {
         fontFamily: FONT_ARCADE,
-        fontSize: "17px",
+        fontSize: "34px",
         color: "#ffca28",
       })
       .setOrigin(0.5)

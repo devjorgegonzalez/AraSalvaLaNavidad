@@ -1,5 +1,7 @@
-export const GAME_W = 960;
-export const GAME_H = 540;
+export const GAME_W = 1920;
+export const GAME_H = 1080;
+
+export const ASSET_VERSION = "1080p_v3";
 
 export const FONT_ARCADE = '"Press Start 2P", monospace';
 export const FONT_UI = '"Chakra Petch", sans-serif';
@@ -36,8 +38,8 @@ export const LEVELS: LevelMeta[] = [
     bossName: "CAPITÁN CAPIBARA",
     mode: "rungun",
     bgKey: "bg_level1",
-    lengthPx: 5100,
-    groundY: 462,
+    lengthPx: 10200,
+    groundY: 924,
     theme: "level1",
   },
   {
@@ -49,8 +51,8 @@ export const LEVELS: LevelMeta[] = [
     bossName: "MECH-CHIGÜIRE",
     mode: "rungun",
     bgKey: "bg_level2",
-    lengthPx: 5500,
-    groundY: 462,
+    lengthPx: 11000,
+    groundY: 924,
     theme: "level2",
   },
   {
@@ -63,7 +65,7 @@ export const LEVELS: LevelMeta[] = [
     mode: "sleigh",
     bgKey: "bg_level3",
     lengthPx: 0,
-    groundY: 500,
+    groundY: 1000,
     theme: "level3",
   },
 ];

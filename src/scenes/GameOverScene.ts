@@ -25,23 +25,23 @@ export class GameOverScene extends Phaser.Scene {
     const canContinue = gameState.credits > 0;
 
     this.add
-      .text(GAME_W / 2, 92, canContinue ? "CONTINUE?" : "GAME OVER", {
+      .text(GAME_W / 2, 184, canContinue ? "CONTINUE?" : "GAME OVER", {
         fontFamily: FONT_ARCADE,
-        fontSize: "38px",
+        fontSize: "76px",
         color: "#ff5252",
         stroke: "#2b0000",
-        strokeThickness: 7,
+        strokeThickness: 14,
       })
       .setOrigin(0.5);
 
     this.add
       .text(
         GAME_W / 2,
-        152,
+        304,
         `PUNTAJE: ${String(gameState.score).padStart(6, "0")}   •   CREDITS: ${gameState.credits}`,
         {
           fontFamily: FONT_UI,
-          fontSize: "19px",
+          fontSize: "38px",
           fontStyle: "bold",
           color: "#ffd54f",
         }
@@ -50,19 +50,19 @@ export class GameOverScene extends Phaser.Scene {
 
     if (canContinue) {
       this.countText = this.add
-        .text(GAME_W / 2, 266, String(this.countdown), {
+        .text(GAME_W / 2, 532, String(this.countdown), {
           fontFamily: FONT_ARCADE,
-          fontSize: "76px",
+          fontSize: "152px",
           color: "#ffca28",
           stroke: "#3e1100",
-          strokeThickness: 9,
+          strokeThickness: 18,
         })
         .setOrigin(0.5);
 
       const contBtn = this.add
-        .text(GAME_W / 2, 386, "▶ CONTINUAR MISIÓN (ENTER / CLIC)", {
+        .text(GAME_W / 2, 772, "▶ CONTINUAR MISIÓN (ENTER / CLIC)", {
           fontFamily: FONT_ARCADE,
-          fontSize: "16px",
+          fontSize: "32px",
           color: "#69f0ae",
         })
         .setOrigin(0.5)
@@ -100,21 +100,21 @@ export class GameOverScene extends Phaser.Scene {
       });
     } else {
       this.add
-        .text(GAME_W / 2, 276, "¡LOS CAPIBARAS ESCAPARON POR AHORA!\n¡INTÉNTALO DE NUEVO, ARA!", {
+        .text(GAME_W / 2, 552, "¡LOS CAPIBARAS ESCAPARON POR AHORA!\n¡INTÉNTALO DE NUEVO, ARA!", {
           fontFamily: FONT_UI,
-          fontSize: "22px",
+          fontSize: "44px",
           fontStyle: "bold",
           color: "#eceff1",
           align: "center",
-          lineSpacing: 12,
+          lineSpacing: 24,
         })
         .setOrigin(0.5);
     }
 
     const menuBtn = this.add
-      .text(GAME_W / 2, 464, "★ VOLVER AL MENÚ PRINCIPAL", {
+      .text(GAME_W / 2, 928, "★ VOLVER AL MENÚ PRINCIPAL", {
         fontFamily: FONT_ARCADE,
-        fontSize: "14px",
+        fontSize: "28px",
         color: "#90caf9",
       })
       .setOrigin(0.5)

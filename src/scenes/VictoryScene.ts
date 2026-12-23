@@ -19,80 +19,76 @@ export class VictoryScene extends Phaser.Scene {
     this.add.image(GAME_W / 2, GAME_H / 2, "bg_victory").setDisplaySize(GAME_W, GAME_H);
     this.add.rectangle(GAME_W / 2, GAME_H / 2, GAME_W, GAME_H, 0x050914, 0.54);
 
-    // Celebratory Frame
     this.add
-      .rectangle(GAME_W / 2, GAME_H / 2, 850, 444, 0x0a1120, 0.88)
-      .setStrokeStyle(3, 0xffca28);
+      .rectangle(GAME_W / 2, GAME_H / 2, 1700, 888, 0x0a1120, 0.88)
+      .setStrokeStyle(6, 0xffca28);
 
     this.add
-      .text(GAME_W / 2, 96, DEDICATION.title, {
+      .text(GAME_W / 2, 192, DEDICATION.title, {
         fontFamily: FONT_ARCADE,
-        fontSize: "26px",
+        fontSize: "52px",
         color: "#ffca28",
         stroke: "#4a0e0e",
-        strokeThickness: 6,
+        strokeThickness: 12,
       })
       .setOrigin(0.5);
 
     this.add
-      .text(GAME_W / 2, 134, DEDICATION.subtitle, {
+      .text(GAME_W / 2, 268, DEDICATION.subtitle, {
         fontFamily: FONT_UI,
-        fontSize: "18px",
+        fontSize: "36px",
         fontStyle: "bold",
         color: "#69f0ae",
       })
       .setOrigin(0.5);
 
-    // Crisp HD Ara Portrait
-    this.add.rectangle(168, 250, 148, 148, 0x1a2638).setStrokeStyle(3, 0xff5252);
-    this.add.image(168, 250, "portrait_ara").setDisplaySize(140, 140);
+    this.add.rectangle(336, 500, 304, 304, 0x1a2638).setStrokeStyle(6, 0xff5252);
+    this.add.image(336, 500, "portrait_ara").setDisplaySize(288, 288);
 
-    // Dedication Message
-    this.add.text(266, 184, DEDICATION.message, {
+    this.add.text(532, 368, DEDICATION.message, {
       fontFamily: FONT_UI,
-      fontSize: "19px",
+      fontSize: "38px",
       fontStyle: "bold",
       color: "#ffffff",
-      lineSpacing: 10,
-      wordWrap: { width: 600 },
+      lineSpacing: 20,
+      wordWrap: { width: 1200 },
     });
 
     this.add
-      .text(GAME_W / 2, 344, DEDICATION.signature, {
+      .text(GAME_W / 2, 688, DEDICATION.signature, {
         fontFamily: FONT_UI,
-        fontSize: "18px",
+        fontSize: "36px",
         fontStyle: "bold",
         color: "#ff8a80",
       })
       .setOrigin(0.5);
 
-    // Final Stats
     this.add
       .text(
         GAME_W / 2,
-        388,
+        776,
         `PUNTAJE: ${String(gameState.score).padStart(6, "0")}   •   DUENDES: ${gameState.totalElves}   •   HALLACAS: ${gameState.totalHallacas}`,
         {
           fontFamily: FONT_ARCADE,
-          fontSize: "13px",
+          fontSize: "26px",
           color: "#ffe082",
         }
       )
       .setOrigin(0.5);
 
     const replayBtn = this.add
-      .text(GAME_W / 2 - 180, 448, "▶ JUGAR OTRA VEZ", {
+      .text(GAME_W / 2 - 360, 896, "▶ JUGAR OTRA VEZ", {
         fontFamily: FONT_ARCADE,
-        fontSize: "14px",
+        fontSize: "28px",
         color: "#69f0ae",
       })
       .setOrigin(0.5)
       .setInteractive({ useHandCursor: true });
 
     const titleBtn = this.add
-      .text(GAME_W / 2 + 190, 448, "★ MENÚ PRINCIPAL", {
+      .text(GAME_W / 2 + 380, 896, "★ MENÚ PRINCIPAL", {
         fontFamily: FONT_ARCADE,
-        fontSize: "14px",
+        fontSize: "28px",
         color: "#4fc3f7",
       })
       .setOrigin(0.5)
@@ -118,7 +114,7 @@ export class VictoryScene extends Phaser.Scene {
     this.fireworkTimer -= delta;
     if (this.fireworkTimer <= 0) {
       this.fireworkTimer = 700 + Math.random() * 700;
-      spawnExplosion(this, 60 + Math.random() * (GAME_W - 120), 40 + Math.random() * 120, false);
+      spawnExplosion(this, 120 + Math.random() * (GAME_W - 240), 80 + Math.random() * 240, false);
     }
   }
 }
