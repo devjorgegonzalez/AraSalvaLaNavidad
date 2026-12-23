@@ -1,5 +1,5 @@
 import Phaser from "phaser";
-import { GAME_H, GAME_W, LEVELS } from "../config/dedication";
+import { FONT_ARCADE, FONT_UI, GAME_H, GAME_W, LEVELS } from "../config/dedication";
 import { gameState } from "../config/gameState";
 import { soundEngine } from "../audio/SoundEngine";
 
@@ -16,7 +16,7 @@ export class MissionCompleteScene extends Phaser.Scene {
 
   create(): void {
     const lvl = LEVELS[this.completedLevel - 1];
-    this.cameras.main.setBackgroundColor("#0c1322");
+    this.cameras.main.setBackgroundColor("#0a1120");
 
     const noDeathBonus = gameState.levelDeaths === 0 ? 2000 : 0;
     const elfBonus = gameState.levelElves * 500;
@@ -24,60 +24,62 @@ export class MissionCompleteScene extends Phaser.Scene {
     gameState.addScore(noDeathBonus + elfBonus + hallacaBonus);
 
     this.add
-      .rectangle(GAME_W / 2, GAME_H / 2, 348, 198, 0x121c2e, 0.95)
-      .setStrokeStyle(2, 0xffca28);
+      .rectangle(GAME_W / 2, GAME_H / 2, 800, 430, 0x101a2d, 0.96)
+      .setStrokeStyle(3, 0xffca28);
 
     this.add
-      .text(GAME_W / 2, 42, `MISSION ${lvl.id} COMPLETE!`, {
-        fontFamily: '"Press Start 2P", monospace',
-        fontSize: "12px",
+      .text(GAME_W / 2, 102, `¡${lvl.code} COMPLETADO!`, {
+        fontFamily: FONT_ARCADE,
+        fontSize: "26px",
         color: "#69f0ae",
         stroke: "#000000",
-        strokeThickness: 3,
+        strokeThickness: 5,
       })
       .setOrigin(0.5);
 
-    this.add.image(66, 108, "portrait_ara").setDisplaySize(54, 54);
-    this.add.rectangle(66, 108, 56, 56).setStrokeStyle(2, 0xffca28);
+    this.add.rectangle(196, 250, 148, 148, 0x1a283e).setStrokeStyle(3, 0xffca28);
+    this.add.image(196, 250, "portrait_ara").setDisplaySize(140, 140);
 
     const summary = [
-      `DUENDES RESCATADOS : ${gameState.levelElves}  (+${elfBonus})`,
-      `HALLACAS / COMIDA  : ${gameState.levelHallacas}  (+${hallacaBonus})`,
-      `BONUS SIN MORIR    : +${noDeathBonus}`,
+      `DUENDES RESCATADOS :  ${gameState.levelElves}   (+${elfBonus})`,
+      `HALLACAS / COMIDA  :  ${gameState.levelHallacas}   (+${hallacaBonus})`,
+      `BONUS SIN MORIR    :  +${noDeathBonus}`,
       "",
-      `PUNTAJE TOTAL      : ${String(gameState.score).padStart(6, "0")}`,
+      `PUNTAJE TOTAL      :  ${String(gameState.score).padStart(6, "0")}`,
     ].join("\n");
 
-    this.add.text(106, 78, summary, {
-      fontFamily: '"Press Start 2P", monospace',
-      fontSize: "6px",
+    this.add.text(302, 178, summary, {
+      fontFamily: FONT_UI,
+      fontSize: "21px",
+      fontStyle: "bold",
       color: "#fff8e1",
-      lineSpacing: 10,
+      lineSpacing: 12,
     });
 
     const nextName =
       this.completedLevel === 1
-        ? "SIGUIENTE: NIVEL 2 — CARACAS & EL ÁVILA"
-        : "SIGUIENTE: NIVEL 3 — TRINEO EN LA GRAN SABANA";
+        ? "SIGUIENTE MISIÓN: NIVEL 2 — CARACAS & EL ÁVILA ILUMINADO"
+        : "MISIÓN FINAL: NIVEL 3 — TRINEO VOLADOR EN LA GRAN SABANA";
 
     this.add
-      .text(GAME_W / 2, 168, nextName, {
-        fontFamily: '"Press Start 2P", monospace',
-        fontSize: "6px",
+      .text(GAME_W / 2, 374, nextName, {
+        fontFamily: FONT_UI,
+        fontSize: "17px",
+        fontStyle: "bold",
         color: "#4fc3f7",
       })
       .setOrigin(0.5);
 
     const contBtn = this.add
-      .text(GAME_W / 2, 196, "▶ CONTINUAR (ENTER / CLIC)", {
-        fontFamily: '"Press Start 2P", monospace',
-        fontSize: "8px",
+      .text(GAME_W / 2, 436, "▶ CONTINUAR (ENTER / CLIC)", {
+        fontFamily: FONT_ARCADE,
+        fontSize: "17px",
         color: "#ffca28",
       })
       .setOrigin(0.5)
       .setInteractive({ useHandCursor: true });
 
-    this.tweens.add({ targets: contBtn, alpha: 0.35, duration: 480, yoyo: true, repeat: -1 });
+    this.tweens.add({ targets: contBtn, alpha: 0.35, duration: 500, yoyo: true, repeat: -1 });
 
     const goNext = () => {
       soundEngine.sfxPickup();

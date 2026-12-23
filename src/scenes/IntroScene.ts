@@ -1,5 +1,5 @@
 import Phaser from "phaser";
-import { GAME_H, GAME_W } from "../config/dedication";
+import { FONT_ARCADE, FONT_UI, GAME_H, GAME_W } from "../config/dedication";
 import { soundEngine } from "../audio/SoundEngine";
 
 interface DialogBeat {
@@ -14,19 +14,19 @@ const BEATS: DialogBeat[] = [
     speaker: "GRAN REY CAPIBARA",
     portrait: "portrait_capy_king",
     color: "#ff5252",
-    text: "¡MUAJAJA! ¡Nos robamos TODOS los regalos,\nlas hallacas y el trineo desde Los Roques\nhasta Caracas y La Gran Sabana!",
+    text: "¡MUAJAJA! ¡Nos robamos TODOS los regalos, las hallacas y el trineo desde Los Roques hasta Caracas y La Gran Sabana!",
   },
   {
     speaker: "ARACELIS (ARA)",
     portrait: "portrait_ara",
     color: "#4fc3f7",
-    text: "¡Ni lo sueñen, capibaras malvados!\n¡Con mi pistola de agua, ametralladora\ny globos voy a salvar la Navidad!",
+    text: "¡Ni lo sueñen, capibaras malvados! ¡Con mi pistola de agua, ametralladora y globos voy a salvar la Navidad de Venezuela!",
   },
   {
     speaker: "ARACELIS (ARA)",
     portrait: "portrait_ara",
     color: "#ffca28",
-    text: "¡Primera parada: las Playas Navideñas\nde Los Roques y Margarita! ¡Vamos!",
+    text: "¡Primera parada: las Playas Navideñas de Los Roques y Margarita! ¡Prepárense para empaparse!",
   },
 ];
 
@@ -43,51 +43,56 @@ export class IntroScene extends Phaser.Scene {
   create(): void {
     this.beatIdx = 0;
     this.add.image(GAME_W / 2, GAME_H / 2, "bg_title").setDisplaySize(GAME_W, GAME_H);
-    this.add.rectangle(GAME_W / 2, GAME_H / 2, GAME_W, GAME_H, 0x050810, 0.65);
+    this.add.rectangle(GAME_W / 2, GAME_H / 2, GAME_W, GAME_H, 0x050812, 0.62);
 
     this.add
-      .text(GAME_W / 2, 26, "BRIEFING DE MISIÓN", {
-        fontFamily: '"Press Start 2P", monospace',
-        fontSize: "10px",
+      .text(GAME_W / 2, 68, "BRIEFING DE MISIÓN", {
+        fontFamily: FONT_ARCADE,
+        fontSize: "24px",
         color: "#ffca28",
+        stroke: "#000000",
+        strokeThickness: 6,
+      })
+      .setOrigin(0.5);
+
+    // Modern HD Dialog Box
+    this.add
+      .rectangle(GAME_W / 2, 276, 820, 224, 0x0d1524, 0.94)
+      .setStrokeStyle(3, 0xb0bec5);
+    this.add
+      .rectangle(168, 276, 152, 152, 0x1a283d)
+      .setStrokeStyle(3, 0xffca28);
+
+    this.portraitImg = this.add.image(168, 276, "portrait_capy_king").setDisplaySize(144, 144);
+
+    this.speakerText = this.add.text(274, 198, "", {
+      fontFamily: FONT_ARCADE,
+      fontSize: "17px",
+      color: "#ff5252",
+      stroke: "#000000",
+      strokeThickness: 4,
+    });
+
+    this.dialogText = this.add.text(274, 236, "", {
+      fontFamily: FONT_UI,
+      fontSize: "20px",
+      fontStyle: "bold",
+      color: "#ffffff",
+      lineSpacing: 10,
+      wordWrap: { width: 576 },
+    });
+
+    const hint = this.add
+      .text(GAME_W / 2, 464, "CLIC / ENTER / Z PARA CONTINUAR   •   ESC PARA SALTAR", {
+        fontFamily: FONT_UI,
+        fontSize: "15px",
+        fontStyle: "bold",
+        color: "#ffd54f",
         stroke: "#000000",
         strokeThickness: 3,
       })
       .setOrigin(0.5);
-
-    // Classic Metal Slug Dialog Frame
-    this.add
-      .rectangle(GAME_W / 2, 126, 356, 114, 0x101826, 0.92)
-      .setStrokeStyle(2, 0xcfd8dc);
-    this.add
-      .rectangle(66, 126, 66, 66, 0x1e2c40)
-      .setStrokeStyle(2, 0xffca28);
-
-    this.portraitImg = this.add.image(66, 126, "portrait_capy_king").setDisplaySize(60, 60);
-
-    this.speakerText = this.add.text(110, 84, "", {
-      fontFamily: '"Press Start 2P", monospace',
-      fontSize: "8px",
-      color: "#ff5252",
-      stroke: "#000000",
-      strokeThickness: 2,
-    });
-
-    this.dialogText = this.add.text(110, 106, "", {
-      fontFamily: '"Press Start 2P", monospace',
-      fontSize: "6px",
-      color: "#ffffff",
-      lineSpacing: 8,
-    });
-
-    const hint = this.add
-      .text(GAME_W / 2, 206, "CLIC / ENTER / Z PARA CONTINUAR", {
-        fontFamily: '"Press Start 2P", monospace',
-        fontSize: "6px",
-        color: "#ffd54f",
-      })
-      .setOrigin(0.5);
-    this.tweens.add({ targets: hint, alpha: 0.3, duration: 480, yoyo: true, repeat: -1 });
+    this.tweens.add({ targets: hint, alpha: 0.3, duration: 500, yoyo: true, repeat: -1 });
 
     this.showBeat();
 

@@ -1,5 +1,8 @@
-export const GAME_W = 400;
-export const GAME_H = 240;
+export const GAME_W = 960;
+export const GAME_H = 540;
+
+export const FONT_ARCADE = '"Press Start 2P", monospace';
+export const FONT_UI = '"Chakra Petch", sans-serif';
 
 export const DEDICATION = {
   title: "¡FELIZ NAVIDAD, ARACELIS!",
@@ -26,41 +29,41 @@ export interface LevelMeta {
 export const LEVELS: LevelMeta[] = [
   {
     id: 1,
-    code: "LEVEL-1",
+    code: "NIVEL 1",
     name: "PLAYAS NAVIDEÑAS",
     location: "LOS ROQUES / MARGARITA",
     shortLocation: "LOS ROQUES",
     bossName: "CAPITÁN CAPIBARA",
     mode: "rungun",
     bgKey: "bg_level1",
-    lengthPx: 2350,
-    groundY: 204,
+    lengthPx: 5100,
+    groundY: 462,
     theme: "level1",
   },
   {
     id: 2,
-    code: "LEVEL-2",
+    code: "NIVEL 2",
     name: "EL ÁVILA ILUMINADO",
     location: "CARACAS DE NOCHE",
-    shortLocation: "EL ÁVILA",
+    shortLocation: "CARACAS • ÁVILA",
     bossName: "MECH-CHIGÜIRE",
     mode: "rungun",
     bgKey: "bg_level2",
-    lengthPx: 2550,
-    groundY: 204,
+    lengthPx: 5500,
+    groundY: 462,
     theme: "level2",
   },
   {
     id: 3,
-    code: "LEVEL-3",
+    code: "NIVEL 3",
     name: "CIELOS EN TRINEO",
     location: "LA GRAN SABANA • SALTO ÁNGEL",
-    shortLocation: "GRAN SABANA",
+    shortLocation: "LA GRAN SABANA",
     bossName: "GRAN REY CAPIBARA",
     mode: "sleigh",
     bgKey: "bg_level3",
     lengthPx: 0,
-    groundY: 224,
+    groundY: 500,
     theme: "level3",
   },
 ];

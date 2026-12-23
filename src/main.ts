@@ -18,10 +18,10 @@ const config: Phaser.Types.Core.GameConfig = {
   parent: "game-container",
   width: GAME_W,
   height: GAME_H,
-  pixelArt: true,
-  antialias: false,
+  pixelArt: false,
+  antialias: true,
   roundPixels: true,
-  backgroundColor: "#0b0e14",
+  backgroundColor: "#080b12",
   scale: {
     mode: Phaser.Scale.FIT,
     autoCenter: Phaser.Scale.CENTER_BOTH,
@@ -29,7 +29,7 @@ const config: Phaser.Types.Core.GameConfig = {
   physics: {
     default: "arcade",
     arcade: {
-      gravity: { x: 0, y: 780 },
+      gravity: { x: 0, y: 1750 },
       debug: false,
     },
   },

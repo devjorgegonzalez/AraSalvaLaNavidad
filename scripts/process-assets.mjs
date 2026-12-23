@@ -10,8 +10,8 @@ mkdirSync(path.join(OUT_DIR, "portraits"), { recursive: true });
 mkdirSync(path.join(OUT_DIR, "sprites"), { recursive: true });
 
 /**
- * Clean semi-transparent alpha fringe for crisp 1-bit pixel art transparency,
- * trim empty margins, and resize with nearest-neighbor.
+ * Clean transparent background and downscale using high-quality lanczos3
+ * for crisp, high-definition modern pixel art (zero jagged nearest-neighbor destruction).
  */
 async function processTransparentSprite(srcName, destRel, targetW, targetH, options = {}) {
   const srcPath = path.join(RAW_DIR, srcName);
@@ -21,13 +21,11 @@ async function processTransparentSprite(srcName, destRel, targetW, targetH, opti
     return;
   }
 
-  // Ensure RGBA & clean alpha threshold (< 40 -> 0, >= 40 -> 255)
   const { data, info } = await sharp(srcPath)
     .ensureAlpha()
     .raw()
     .toBuffer({ resolveWithObject: true });
 
-  // Also check if top-left corner pixel is opaque (fallback chroma-key if model returned solid bg)
   const bgR = data[0];
   const bgG = data[1];
   const bgB = data[2];
@@ -44,10 +42,11 @@ async function processTransparentSprite(srcName, destRel, targetW, targetH, opti
         continue;
       }
     }
-    data[i + 3] = data[i + 3] < 48 ? 0 : 255;
+    if (data[i + 3] < 24) {
+      data[i + 3] = 0;
+    }
   }
 
-  // Trim transparent bounding box
   let trimmed;
   try {
     trimmed = await sharp(data, {
@@ -64,30 +63,35 @@ async function processTransparentSprite(srcName, destRel, targetW, targetH, opti
       .toBuffer();
   }
 
-  // Downscale to crisp Neo Geo pixel resolution using nearest neighbor (or lanczos2 then threshold alpha)
+  // Smooth high-definition lanczos3 downscale with subtle sharpening for crisp modern pixel-art clarity
   const resized = await sharp(trimmed)
     .resize(targetW, targetH, {
       fit: "contain",
       background: { r: 0, g: 0, b: 0, alpha: 0 },
       position: options.alignBottom ? "south" : "centre",
-      kernel: sharp.kernel.nearest,
+      kernel: sharp.kernel.lanczos3,
     })
+    .sharpen({ sigma: 0.7 })
     .ensureAlpha()
     .raw()
     .toBuffer({ resolveWithObject: true });
 
-  // Final crisp 1-bit alpha pass
+  // Clean subtle alpha fringe while keeping clean anti-aliased silhouettes
   for (let i = 0; i < resized.data.length; i += 4) {
-    resized.data[i + 3] = resized.data[i + 3] < 128 ? 0 : 255;
+    if (resized.data[i + 3] < 36) {
+      resized.data[i + 3] = 0;
+    } else if (resized.data[i + 3] > 210) {
+      resized.data[i + 3] = 255;
+    }
   }
 
   await sharp(resized.data, {
     raw: { width: resized.info.width, height: resized.info.height, channels: 4 },
   })
-    .png({ palette: false, compressionLevel: 9 })
+    .png({ compressionLevel: 9 })
     .toFile(destPath);
 
-  console.log(`[SPRITE] ${destRel} (${targetW}x${targetH})`);
+  console.log(`[HD SPRITE] ${destRel} (${targetW}x${targetH})`);
 }
 
 async function processOpaque(srcName, destRel, targetW, targetH) {
@@ -102,15 +106,20 @@ async function processOpaque(srcName, destRel, targetW, targetH) {
     .resize(targetW, targetH, {
       fit: "cover",
       position: "centre",
-      kernel: sharp.kernel.nearest,
+      kernel: sharp.kernel.lanczos3,
     })
+    .sharpen({ sigma: 0.6 })
     .png({ compressionLevel: 9 })
     .toFile(destPath);
 
-  console.log(`[OPAQUE] ${destRel} (${targetW}x${targetH})`);
+  console.log(`[HD OPAQUE] ${destRel} (${targetW}x${targetH})`);
 }
 
-async function processSeamlessBg(srcName, destRel, halfW, targetH) {
+/**
+ * Create a high-definition horizontally seamless background by cross-fading the wrap overlap
+ * (eliminating both hard vertical seams AND unnatural mirrored twin objects!).
+ */
+async function processSeamlessBg(srcName, destRel, targetW, targetH) {
   const srcPath = path.join(RAW_DIR, srcName);
   const destPath = path.join(OUT_DIR, destRel);
   if (!existsSync(srcPath)) {
@@ -118,77 +127,94 @@ async function processSeamlessBg(srcName, destRel, halfW, targetH) {
     return;
   }
 
-  // Create left half + horizontally mirrored right half so TileSprite loops with zero hard seam!
-  const leftBuf = await sharp(srcPath)
-    .resize(halfW, targetH, {
+  const blendW = 140;
+  const srcW = targetW + blendW;
+
+  const { data, info } = await sharp(srcPath)
+    .resize(srcW, targetH, {
       fit: "cover",
       position: "centre",
-      kernel: sharp.kernel.nearest,
+      kernel: sharp.kernel.lanczos3,
     })
-    .png()
-    .toBuffer();
+    .sharpen({ sigma: 0.5 })
+    .ensureAlpha()
+    .raw()
+    .toBuffer({ resolveWithObject: true });
 
-  const rightBuf = await sharp(leftBuf).flop().png().toBuffer();
+  const out = Buffer.alloc(targetW * targetH * 4);
 
-  await sharp({
-    create: {
-      width: halfW * 2,
-      height: targetH,
-      channels: 4,
-      background: { r: 0, g: 0, b: 0, alpha: 1 },
-    },
+  for (let y = 0; y < targetH; y++) {
+    for (let x = 0; x < targetW; x++) {
+      const dstIdx = (y * targetW + x) * 4;
+      const srcIdx = (y * info.width + x) * 4;
+
+      if (x < blendW) {
+        // Smooth cosine cross-fade between right tail [targetW..srcW) and left edge [0..blendW)
+        const t = 0.5 - 0.5 * Math.cos((x / blendW) * Math.PI);
+        const tailIdx = (y * info.width + (targetW + x)) * 4;
+        out[dstIdx] = Math.round(data[tailIdx] * (1 - t) + data[srcIdx] * t);
+        out[dstIdx + 1] = Math.round(data[tailIdx + 1] * (1 - t) + data[srcIdx + 1] * t);
+        out[dstIdx + 2] = Math.round(data[tailIdx + 2] * (1 - t) + data[srcIdx + 2] * t);
+        out[dstIdx + 3] = 255;
+      } else {
+        out[dstIdx] = data[srcIdx];
+        out[dstIdx + 1] = data[srcIdx + 1];
+        out[dstIdx + 2] = data[srcIdx + 2];
+        out[dstIdx + 3] = 255;
+      }
+    }
+  }
+
+  await sharp(out, {
+    raw: { width: targetW, height: targetH, channels: 4 },
   })
-    .composite([
-      { input: leftBuf, left: 0, top: 0 },
-      { input: rightBuf, left: halfW, top: 0 },
-    ])
     .png({ compressionLevel: 9 })
     .toFile(destPath);
 
-  console.log(`[SEAMLESS BG] ${destRel} (${halfW * 2}x${targetH})`);
+  console.log(`[HD SEAMLESS BG] ${destRel} (${targetW}x${targetH})`);
 }
 
 const jobs = [
-  // Backgrounds (authentic Neo Geo pixel resolution; seamless mirrored panoramas for scrolling stages)
-  processOpaque("bg_title.png", "bg/title.png", 400, 240),
-  processSeamlessBg("bg_l1_playa.png", "bg/level1.png", 426, 240),
-  processSeamlessBg("bg_l2_caracas.png", "bg/level2.png", 426, 240),
-  processSeamlessBg("bg_l3_sabana.png", "bg/level3.png", 426, 240),
-  processOpaque("bg_victory.png", "bg/victory.png", 400, 240),
+  // Full HD-2D 960x540 (16:9) backgrounds
+  processOpaque("bg_title.png", "bg/title.png", 960, 540),
+  processSeamlessBg("bg_l1_playa.png", "bg/level1.png", 960, 540),
+  processSeamlessBg("bg_l2_caracas.png", "bg/level2.png", 960, 540),
+  processSeamlessBg("bg_l3_sabana.png", "bg/level3.png", 960, 540),
+  processOpaque("bg_victory.png", "bg/victory.png", 960, 540),
 
-  // Portraits
-  processOpaque("portrait_ara.png", "portraits/ara.png", 48, 48),
-  processOpaque("portrait_capy_king.png", "portraits/capy_king.png", 48, 48),
+  // Crisp HD Portraits (144x144)
+  processOpaque("portrait_ara.png", "portraits/ara.png", 144, 144),
+  processOpaque("portrait_capy_king.png", "portraits/capy_king.png", 144, 144),
 
-  // Ara sprites (feet aligned to bottom on uniform 52x52 canvas!)
-  processTransparentSprite("ara_idle.png", "sprites/ara_idle.png", 52, 52, { alignBottom: true }),
-  processTransparentSprite("ara_run1.png", "sprites/ara_run1.png", 52, 52, { alignBottom: true }),
-  processTransparentSprite("ara_run2.png", "sprites/ara_run2.png", 52, 52, { alignBottom: true }),
-  processTransparentSprite("ara_jump.png", "sprites/ara_jump.png", 52, 52, { alignBottom: true }),
-  processTransparentSprite("ara_crouch.png", "sprites/ara_crouch.png", 52, 42, { alignBottom: true }),
-  processTransparentSprite("ara_aim_up.png", "sprites/ara_aim_up.png", 52, 56, { alignBottom: true }),
-  processTransparentSprite("ara_sleigh.png", "sprites/ara_sleigh.png", 76, 54),
+  // Ara HD Sprites (feet aligned to bottom on uniform 116x116 canvas)
+  processTransparentSprite("ara_idle.png", "sprites/ara_idle.png", 116, 116, { alignBottom: true }),
+  processTransparentSprite("ara_run1.png", "sprites/ara_run1.png", 116, 116, { alignBottom: true }),
+  processTransparentSprite("ara_run2.png", "sprites/ara_run2.png", 116, 116, { alignBottom: true }),
+  processTransparentSprite("ara_jump.png", "sprites/ara_jump.png", 116, 116, { alignBottom: true }),
+  processTransparentSprite("ara_crouch.png", "sprites/ara_crouch.png", 116, 94, { alignBottom: true }),
+  processTransparentSprite("ara_aim_up.png", "sprites/ara_aim_up.png", 116, 124, { alignBottom: true }),
+  processTransparentSprite("ara_sleigh.png", "sprites/ara_sleigh.png", 176, 126),
 
-  // Enemies
-  processTransparentSprite("capy_soldier.png", "sprites/capy_soldier.png", 44, 44, { alignBottom: true }),
-  processTransparentSprite("capy_run.png", "sprites/capy_run.png", 44, 44, { alignBottom: true }),
-  processTransparentSprite("capy_skate.png", "sprites/capy_skate.png", 46, 46, { alignBottom: true }),
-  processTransparentSprite("capy_plane.png", "sprites/capy_plane.png", 64, 44),
-  processTransparentSprite("capy_heli.png", "sprites/capy_heli.png", 68, 46),
+  // Enemies HD Sprites
+  processTransparentSprite("capy_soldier.png", "sprites/capy_soldier.png", 98, 98, { alignBottom: true }),
+  processTransparentSprite("capy_run.png", "sprites/capy_run.png", 98, 98, { alignBottom: true }),
+  processTransparentSprite("capy_skate.png", "sprites/capy_skate.png", 104, 104, { alignBottom: true }),
+  processTransparentSprite("capy_plane.png", "sprites/capy_plane.png", 146, 100),
+  processTransparentSprite("capy_heli.png", "sprites/capy_heli.png", 156, 106),
 
-  // Bosses
-  processTransparentSprite("boss1_boat.png", "sprites/boss1_boat.png", 148, 112, { alignBottom: true }),
-  processTransparentSprite("boss2_mech.png", "sprites/boss2_mech.png", 156, 120, { alignBottom: true }),
-  processTransparentSprite("boss3_blimp.png", "sprites/boss3_blimp.png", 168, 126),
+  // Bosses HD Sprites
+  processTransparentSprite("boss1_boat.png", "sprites/boss1_boat.png", 320, 240, { alignBottom: true }),
+  processTransparentSprite("boss2_mech.png", "sprites/boss2_mech.png", 336, 256, { alignBottom: true }),
+  processTransparentSprite("boss3_blimp.png", "sprites/boss3_blimp.png", 360, 268),
 
-  // Elves & Props
-  processTransparentSprite("elf_tied.png", "sprites/elf_tied.png", 36, 36, { alignBottom: true }),
-  processTransparentSprite("elf_free.png", "sprites/elf_free.png", 36, 38, { alignBottom: true }),
-  processTransparentSprite("item_hallaca.png", "sprites/item_hallaca.png", 26, 20),
-  processTransparentSprite("item_pandejamon.png", "sprites/item_pandejamon.png", 28, 20),
-  processTransparentSprite("prop_crate.png", "sprites/prop_crate.png", 32, 32, { alignBottom: true }),
-  processTransparentSprite("prop_sandbag.png", "sprites/prop_sandbag.png", 44, 24, { alignBottom: true }),
+  // Elves & Props HD Sprites
+  processTransparentSprite("elf_tied.png", "sprites/elf_tied.png", 82, 82, { alignBottom: true }),
+  processTransparentSprite("elf_free.png", "sprites/elf_free.png", 82, 86, { alignBottom: true }),
+  processTransparentSprite("item_hallaca.png", "sprites/item_hallaca.png", 60, 46),
+  processTransparentSprite("item_pandejamon.png", "sprites/item_pandejamon.png", 64, 46),
+  processTransparentSprite("prop_crate.png", "sprites/prop_crate.png", 72, 72, { alignBottom: true }),
+  processTransparentSprite("prop_sandbag.png", "sprites/prop_sandbag.png", 98, 54, { alignBottom: true }),
 ];
 
 await Promise.all(jobs);
-console.log("\nAll assets processed cleanly into public/assets/!");
+console.log("\nAll 28 HD assets processed cleanly into public/assets/!");

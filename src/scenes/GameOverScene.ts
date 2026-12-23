@@ -1,5 +1,5 @@
 import Phaser from "phaser";
-import { GAME_H, GAME_W } from "../config/dedication";
+import { FONT_ARCADE, FONT_UI, GAME_H, GAME_W } from "../config/dedication";
 import { gameState } from "../config/gameState";
 import { soundEngine } from "../audio/SoundEngine";
 
@@ -25,44 +25,50 @@ export class GameOverScene extends Phaser.Scene {
     const canContinue = gameState.credits > 0;
 
     this.add
-      .text(GAME_W / 2, 42, canContinue ? "CONTINUE?" : "GAME OVER", {
-        fontFamily: '"Press Start 2P", monospace',
-        fontSize: "18px",
+      .text(GAME_W / 2, 92, canContinue ? "CONTINUE?" : "GAME OVER", {
+        fontFamily: FONT_ARCADE,
+        fontSize: "38px",
         color: "#ff5252",
-        stroke: "#220000",
-        strokeThickness: 4,
+        stroke: "#2b0000",
+        strokeThickness: 7,
       })
       .setOrigin(0.5);
 
     this.add
-      .text(GAME_W / 2, 70, `PUNTAJE: ${String(gameState.score).padStart(6, "0")}  •  CREDITS: ${gameState.credits}`, {
-        fontFamily: '"Press Start 2P", monospace',
-        fontSize: "7px",
-        color: "#ffd54f",
-      })
+      .text(
+        GAME_W / 2,
+        152,
+        `PUNTAJE: ${String(gameState.score).padStart(6, "0")}   •   CREDITS: ${gameState.credits}`,
+        {
+          fontFamily: FONT_UI,
+          fontSize: "19px",
+          fontStyle: "bold",
+          color: "#ffd54f",
+        }
+      )
       .setOrigin(0.5);
 
     if (canContinue) {
       this.countText = this.add
-        .text(GAME_W / 2, 120, String(this.countdown), {
-          fontFamily: '"Press Start 2P", monospace',
-          fontSize: "34px",
+        .text(GAME_W / 2, 266, String(this.countdown), {
+          fontFamily: FONT_ARCADE,
+          fontSize: "76px",
           color: "#ffca28",
           stroke: "#3e1100",
-          strokeThickness: 5,
+          strokeThickness: 9,
         })
         .setOrigin(0.5);
 
       const contBtn = this.add
-        .text(GAME_W / 2, 174, "▶ CONTINUAR MISIÓN (ENTER / CLIC)", {
-          fontFamily: '"Press Start 2P", monospace',
-          fontSize: "8px",
+        .text(GAME_W / 2, 386, "▶ CONTINUAR MISIÓN (ENTER / CLIC)", {
+          fontFamily: FONT_ARCADE,
+          fontSize: "16px",
           color: "#69f0ae",
         })
         .setOrigin(0.5)
         .setInteractive({ useHandCursor: true });
 
-      this.tweens.add({ targets: contBtn, alpha: 0.3, duration: 400, yoyo: true, repeat: -1 });
+      this.tweens.add({ targets: contBtn, alpha: 0.3, duration: 420, yoyo: true, repeat: -1 });
 
       const doContinue = () => {
         if (!gameState.continueGame()) return;
@@ -94,20 +100,21 @@ export class GameOverScene extends Phaser.Scene {
       });
     } else {
       this.add
-        .text(GAME_W / 2, 124, "¡LOS CAPIBARAS ESCAPARON POR AHORA!\n¡INTÉNTALO DE NUEVO, ARA!", {
-          fontFamily: '"Press Start 2P", monospace',
-          fontSize: "7px",
+        .text(GAME_W / 2, 276, "¡LOS CAPIBARAS ESCAPARON POR AHORA!\n¡INTÉNTALO DE NUEVO, ARA!", {
+          fontFamily: FONT_UI,
+          fontSize: "22px",
+          fontStyle: "bold",
           color: "#eceff1",
           align: "center",
-          lineSpacing: 8,
+          lineSpacing: 12,
         })
         .setOrigin(0.5);
     }
 
     const menuBtn = this.add
-      .text(GAME_W / 2, 206, "★ VOLVER AL MENÚ PRINCIPAL", {
-        fontFamily: '"Press Start 2P", monospace',
-        fontSize: "7px",
+      .text(GAME_W / 2, 464, "★ VOLVER AL MENÚ PRINCIPAL", {
+        fontFamily: FONT_ARCADE,
+        fontSize: "14px",
         color: "#90caf9",
       })
       .setOrigin(0.5)

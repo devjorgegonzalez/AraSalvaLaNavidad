@@ -1,5 +1,5 @@
 import Phaser from "phaser";
-import { GAME_H, GAME_W } from "../config/dedication";
+import { FONT_ARCADE, FONT_UI, GAME_H, GAME_W } from "../config/dedication";
 import { registerProceduralTextures } from "../effects/PixelFx";
 
 export class BootScene extends Phaser.Scene {
@@ -8,25 +8,35 @@ export class BootScene extends Phaser.Scene {
   }
 
   preload(): void {
-    // Retro Neo Geo boot progress bar
-    this.cameras.main.setBackgroundColor("#0c1018");
+    this.cameras.main.setBackgroundColor("#080c14");
     this.add
-      .text(GAME_W / 2, GAME_H / 2 - 26, "ARA SALVANDO LA NAVIDAD", {
-        fontFamily: '"Press Start 2P", monospace',
-        fontSize: "10px",
+      .text(GAME_W / 2, GAME_H / 2 - 52, "ARA SALVANDO LA NAVIDAD", {
+        fontFamily: FONT_ARCADE,
+        fontSize: "22px",
         color: "#ffca28",
+        stroke: "#4a0e0e",
+        strokeThickness: 5,
+      })
+      .setOrigin(0.5);
+
+    this.add
+      .text(GAME_W / 2, GAME_H / 2 - 14, "CARGANDO GRÁFICOS HD...", {
+        fontFamily: FONT_UI,
+        fontSize: "15px",
+        fontStyle: "bold",
+        color: "#80deea",
       })
       .setOrigin(0.5);
 
     const barBg = this.add
-      .rectangle(GAME_W / 2, GAME_H / 2 + 4, 220, 12, 0x1c2536)
-      .setStrokeStyle(1, 0x90a4ae);
+      .rectangle(GAME_W / 2, GAME_H / 2 + 24, 460, 22, 0x162033)
+      .setStrokeStyle(2, 0x90a4ae);
     const barFill = this.add
-      .rectangle(GAME_W / 2 - 108, GAME_H / 2 + 4, 0, 8, 0xe53935)
+      .rectangle(GAME_W / 2 - 226, GAME_H / 2 + 24, 0, 14, 0xe53935)
       .setOrigin(0, 0.5);
 
     this.load.on("progress", (v: number) => {
-      barFill.width = 216 * v;
+      barFill.width = 452 * v;
     });
 
     this.load.on("complete", () => {

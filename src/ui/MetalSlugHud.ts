@@ -1,13 +1,11 @@
 import Phaser from "phaser";
-import { GAME_H, GAME_W, LevelMeta } from "../config/dedication";
+import { FONT_ARCADE, FONT_UI, GAME_H, GAME_W, LevelMeta } from "../config/dedication";
 import { gameState } from "../config/gameState";
 
 /**
- * Authentic 1996 Neo Geo Metal Slug Arcade HUD:
- * Top-left: Ara Portrait + Score + 5 Hearts + 1UP lives
- * Top-center: Metallic beveled ARMS & BOMB boxes + Golden Timer
- * Bottom: LEVEL-X and CREDIT 0X
- * Plus Boss Health Bar & GO! / WARNING! / MISSION START banners.
+ * Modern HD Arcade HUD (960x540):
+ * Crisp high-definition portrait, glossy hearts, sleek weapon/bomb telemetry card,
+ * bold golden timer, clear Venezuelan stage badge, and boss health bar.
  */
 export class MetalSlugHud {
   private scene: Phaser.Scene;
@@ -34,148 +32,159 @@ export class MetalSlugHud {
     this.scene = scene;
     this.container = scene.add.container(0, 0).setScrollFactor(0).setDepth(100);
 
-    // Portrait frame (top-left)
-    const pFrame = scene.add.rectangle(19, 19, 30, 30, 0x1b2638).setStrokeStyle(2, 0xb0bec5);
-    const portrait = scene.add.image(19, 19, "portrait_ara").setDisplaySize(26, 26);
-    this.container.add([pFrame, portrait]);
+    // Top-left Player Card
+    const playerPanel = scene.add
+      .rectangle(138, 44, 252, 68, 0x0b1220, 0.78)
+      .setStrokeStyle(2, 0x90a4ae, 0.8);
+    const pFrame = scene.add.rectangle(46, 44, 58, 58, 0x182538).setStrokeStyle(2, 0xffca28);
+    const portrait = scene.add.image(46, 44, "portrait_ara").setDisplaySize(54, 54);
+    this.container.add([playerPanel, pFrame, portrait]);
 
     // Score & 1UP
-    this.scoreText = scene.add.text(38, 5, "000000", {
-      fontFamily: '"Press Start 2P", monospace',
-      fontSize: "8px",
+    this.scoreText = scene.add.text(84, 15, "000000", {
+      fontFamily: FONT_ARCADE,
+      fontSize: "15px",
       color: "#ffffff",
       stroke: "#000000",
-      strokeThickness: 2,
+      strokeThickness: 3,
     });
     this.container.add(this.scoreText);
 
-    // 5 Pixel Hearts
+    // 5 Glossy Hearts
     for (let i = 0; i < gameState.maxHearts; i++) {
-      const h = scene.add.image(43 + i * 12, 20, "hud_heart_full");
+      const h = scene.add.image(96 + i * 28, 45, "hud_heart_full");
       this.heartIcons.push(h);
       this.container.add(h);
     }
 
-    this.livesText = scene.add.text(38, 28, "1UP=3", {
-      fontFamily: '"Press Start 2P", monospace',
-      fontSize: "7px",
+    this.livesText = scene.add.text(84, 60, "VIDAS: 3", {
+      fontFamily: FONT_UI,
+      fontSize: "13px",
+      fontStyle: "bold",
       color: "#ffd54f",
       stroke: "#000000",
-      strokeThickness: 2,
+      strokeThickness: 3,
     });
     this.container.add(this.livesText);
 
-    // Beveled Metal Slug ARMS / BOMB box
+    // Sleek Weapon / Bomb Card
     const armsBox = scene.add
-      .rectangle(154, 17, 100, 26, 0x263238, 0.82)
-      .setStrokeStyle(1, 0xcfd8dc);
+      .rectangle(380, 44, 206, 62, 0x0b1220, 0.78)
+      .setStrokeStyle(2, 0x4fc3f7, 0.75);
     this.container.add(armsBox);
 
-    this.armsLabel = scene.add.text(109, 7, "ARMS", {
-      fontFamily: '"Press Start 2P", monospace',
-      fontSize: "7px",
-      color: "#eceff1",
+    this.armsLabel = scene.add.text(290, 20, "PISTOLA", {
+      fontFamily: FONT_UI,
+      fontSize: "13px",
+      fontStyle: "bold",
+      color: "#80deea",
       stroke: "#000000",
       strokeThickness: 2,
     });
-    this.armsVal = scene.add.text(109, 18, "INF", {
-      fontFamily: '"Press Start 2P", monospace',
-      fontSize: "8px",
+    this.armsVal = scene.add.text(290, 40, "∞", {
+      fontFamily: FONT_ARCADE,
+      fontSize: "16px",
       color: "#ffca28",
       stroke: "#000000",
-      strokeThickness: 2,
+      strokeThickness: 3,
     });
 
-    const bombLabel = scene.add.text(162, 7, level.mode === "sleigh" ? "MEGA" : "GLOB", {
-      fontFamily: '"Press Start 2P", monospace',
-      fontSize: "7px",
-      color: "#eceff1",
+    const bombLabel = scene.add.text(398, 20, level.mode === "sleigh" ? "MEGA" : "GLOBOS", {
+      fontFamily: FONT_UI,
+      fontSize: "13px",
+      fontStyle: "bold",
+      color: "#ff8a80",
       stroke: "#000000",
       strokeThickness: 2,
     });
-    this.bombVal = scene.add.text(168, 18, "08", {
-      fontFamily: '"Press Start 2P", monospace',
-      fontSize: "8px",
+    this.bombVal = scene.add.text(406, 40, "08", {
+      fontFamily: FONT_ARCADE,
+      fontSize: "16px",
       color: "#ffca28",
       stroke: "#000000",
-      strokeThickness: 2,
+      strokeThickness: 3,
     });
     this.container.add([this.armsLabel, this.armsVal, bombLabel, this.bombVal]);
 
-    // Big yellow-orange Metal Slug countdown timer
+    // Bold Golden Countdown Timer
     this.timerText = scene.add
-      .text(230, 17, "99", {
-        fontFamily: '"Press Start 2P", monospace',
-        fontSize: "15px",
+      .text(534, 44, "99", {
+        fontFamily: FONT_ARCADE,
+        fontSize: "30px",
         color: "#ffb300",
-        stroke: "#210c00",
-        strokeThickness: 3,
+        stroke: "#2b0d00",
+        strokeThickness: 5,
       })
       .setOrigin(0.5);
     this.container.add(this.timerText);
 
-    // Right side stage badge (compact so it never touches the timer)
+    // Right side Stage Badge Pill (plenty of room away from timer & top-right SFX buttons!)
+    const badgeBg = scene.add
+      .rectangle(744, 44, 224, 34, 0x0b1220, 0.74)
+      .setStrokeStyle(1.5, 0xffca28, 0.7);
     const stageBadge = scene.add
-      .text(GAME_W - 8, 12, level.shortLocation, {
-        fontFamily: '"Press Start 2P", monospace',
-        fontSize: "7px",
+      .text(744, 44, `${level.code} • ${level.shortLocation}`, {
+        fontFamily: FONT_UI,
+        fontSize: "14px",
+        fontStyle: "bold",
         color: "#ffe082",
         stroke: "#000000",
-        strokeThickness: 2,
+        strokeThickness: 3,
       })
-      .setOrigin(1, 0);
-    this.container.add(stageBadge);
+      .setOrigin(0.5);
+    this.container.add([badgeBg, stageBadge]);
 
-    // Bottom arcade status bar (LEVEL-X / CREDIT)
+    // Bottom Status Strip
     this.levelText = scene.add
-      .text(GAME_W * 0.45, GAME_H - 11, level.code, {
-        fontFamily: '"Press Start 2P", monospace',
-        fontSize: "7px",
+      .text(GAME_W * 0.48, GAME_H - 18, `${level.code}: ${level.name}`, {
+        fontFamily: FONT_UI,
+        fontSize: "14px",
+        fontStyle: "bold",
         color: "#eceff1",
         stroke: "#000000",
-        strokeThickness: 2,
+        strokeThickness: 3,
       })
       .setOrigin(0.5);
     this.creditText = scene.add
-      .text(GAME_W - 10, GAME_H - 11, "CREDIT 03", {
-        fontFamily: '"Press Start 2P", monospace',
-        fontSize: "7px",
-        color: "#eceff1",
+      .text(GAME_W - 22, GAME_H - 18, "CREDITS: 03", {
+        fontFamily: FONT_ARCADE,
+        fontSize: "12px",
+        color: "#ffca28",
         stroke: "#000000",
-        strokeThickness: 2,
+        strokeThickness: 3,
       })
       .setOrigin(1, 0.5);
     this.container.add([this.levelText, this.creditText]);
 
-    // Boss HP Bar (hidden until boss starts)
+    // Boss HP Bar
     this.bossBarBg = scene.add
-      .rectangle(GAME_W / 2, GAME_H - 25, 220, 9, 0x111111, 0.85)
-      .setStrokeStyle(1, 0xffd54f)
+      .rectangle(GAME_W / 2, GAME_H - 48, 480, 18, 0x0b101a, 0.9)
+      .setStrokeStyle(2, 0xffca28)
       .setVisible(false);
     this.bossBarFill = scene.add
-      .rectangle(GAME_W / 2 - 108, GAME_H - 25, 216, 5, 0xe53935)
+      .rectangle(GAME_W / 2 - 236, GAME_H - 48, 472, 12, 0xe53935)
       .setOrigin(0, 0.5)
       .setVisible(false);
     this.bossNameText = scene.add
-      .text(GAME_W / 2, GAME_H - 35, "", {
-        fontFamily: '"Press Start 2P", monospace',
-        fontSize: "7px",
+      .text(GAME_W / 2, GAME_H - 72, "", {
+        fontFamily: FONT_ARCADE,
+        fontSize: "14px",
         color: "#ffca28",
         stroke: "#000000",
-        strokeThickness: 2,
+        strokeThickness: 4,
       })
       .setOrigin(0.5)
       .setVisible(false);
     this.container.add([this.bossBarBg, this.bossBarFill, this.bossNameText]);
 
-    // Classic blinking "GO! ->" prompt
+    // Classic blinking "GO! ▶" prompt
     this.goArrow = scene.add
-      .text(GAME_W - 14, 58, "GO! ▶", {
-        fontFamily: '"Press Start 2P", monospace',
-        fontSize: "10px",
+      .text(GAME_W - 30, 130, "GO! ▶", {
+        fontFamily: FONT_ARCADE,
+        fontSize: "22px",
         color: "#ffca28",
         stroke: "#3e1100",
-        strokeThickness: 3,
+        strokeThickness: 5,
       })
       .setOrigin(1, 0.5)
       .setVisible(false);
@@ -186,24 +195,24 @@ export class MetalSlugHud {
 
   refresh(mode: "rungun" | "sleigh" = "rungun"): void {
     this.scoreText.setText(String(gameState.score).padStart(6, "0"));
-    this.livesText.setText(`1UP=${gameState.lives}`);
-    this.creditText.setText(`CREDIT 0${gameState.credits}`);
+    this.livesText.setText(`VIDAS: ${gameState.lives}`);
+    this.creditText.setText(`CREDITS: 0${gameState.credits}`);
 
     for (let i = 0; i < this.heartIcons.length; i++) {
       this.heartIcons[i].setTexture(i < gameState.hearts ? "hud_heart_full" : "hud_heart_empty");
     }
 
     if (mode === "sleigh") {
-      this.armsLabel.setText("GIFT");
+      this.armsLabel.setText("REGALOS");
       this.armsVal.setText(`LV.${gameState.sleighPower}`);
     } else if (gameState.weapon === "pistol") {
-      this.armsLabel.setText("PIST");
+      this.armsLabel.setText("PISTOLA");
       this.armsVal.setText("INF");
     } else if (gameState.weapon === "machinegun") {
-      this.armsLabel.setText("W-MG");
+      this.armsLabel.setText("AMETRAL.");
       this.armsVal.setText(String(gameState.ammo).padStart(3, "0"));
     } else {
-      this.armsLabel.setText("GLOB");
+      this.armsLabel.setText("LANZA-G");
       this.armsVal.setText(String(gameState.ammo).padStart(3, "0"));
     }
 
@@ -237,8 +246,8 @@ export class MetalSlugHud {
   showBossBar(name: string, ratio: number): void {
     this.bossBarBg.setVisible(true);
     this.bossBarFill.setVisible(true);
-    this.bossNameText.setVisible(true).setText(`BOSS: ${name}`);
-    this.bossBarFill.width = Math.max(0, 216 * Phaser.Math.Clamp(ratio, 0, 1));
+    this.bossNameText.setVisible(true).setText(`JEFE: ${name}`);
+    this.bossBarFill.width = Math.max(0, 472 * Phaser.Math.Clamp(ratio, 0, 1));
   }
 
   hideBossBar(): void {
@@ -249,39 +258,51 @@ export class MetalSlugHud {
 
   showBanner(title: string, subtitle: string, color = "#ffca28", duration = 2000): void {
     const bg = this.scene.add
-      .rectangle(GAME_W / 2, GAME_H / 2 - 12, GAME_W, 54, 0x0b0e14, 0.78)
+      .rectangle(GAME_W / 2, GAME_H / 2 - 20, GAME_W, 114, 0x080d18, 0.82)
       .setScrollFactor(0)
       .setDepth(120);
+    const lineTop = this.scene.add
+      .rectangle(GAME_W / 2, GAME_H / 2 - 77, GAME_W, 3, 0xffca28, 0.85)
+      .setScrollFactor(0)
+      .setDepth(121);
+    const lineBot = this.scene.add
+      .rectangle(GAME_W / 2, GAME_H / 2 + 37, GAME_W, 3, 0xffca28, 0.85)
+      .setScrollFactor(0)
+      .setDepth(121);
+
     const t1 = this.scene.add
-      .text(GAME_W / 2, GAME_H / 2 - 20, title, {
-        fontFamily: '"Press Start 2P", monospace',
-        fontSize: "14px",
+      .text(GAME_W / 2, GAME_H / 2 - 36, title, {
+        fontFamily: FONT_ARCADE,
+        fontSize: "28px",
         color,
         stroke: "#111111",
+        strokeThickness: 6,
+      })
+      .setOrigin(0.5)
+      .setScrollFactor(0)
+      .setDepth(122);
+    const t2 = this.scene.add
+      .text(GAME_W / 2, GAME_H / 2 + 12, subtitle, {
+        fontFamily: FONT_UI,
+        fontSize: "18px",
+        fontStyle: "bold",
+        color: "#ffffff",
+        stroke: "#000000",
         strokeThickness: 4,
       })
       .setOrigin(0.5)
       .setScrollFactor(0)
-      .setDepth(121);
-    const t2 = this.scene.add
-      .text(GAME_W / 2, GAME_H / 2 + 2, subtitle, {
-        fontFamily: '"Press Start 2P", monospace',
-        fontSize: "7px",
-        color: "#ffffff",
-        stroke: "#000000",
-        strokeThickness: 2,
-      })
-      .setOrigin(0.5)
-      .setScrollFactor(0)
-      .setDepth(121);
+      .setDepth(122);
 
     this.scene.time.delayedCall(duration, () => {
       this.scene.tweens.add({
-        targets: [bg, t1, t2],
+        targets: [bg, lineTop, lineBot, t1, t2],
         alpha: 0,
-        duration: 250,
+        duration: 280,
         onComplete: () => {
           bg.destroy();
+          lineTop.destroy();
+          lineBot.destroy();
           t1.destroy();
           t2.destroy();
         },
