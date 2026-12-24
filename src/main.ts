@@ -48,10 +48,55 @@ const config: Phaser.Types.Core.GameConfig = {
 const game = new Phaser.Game(config);
 (window as unknown as { __GAME__?: Phaser.Game }).__GAME__ = game;
 
-// Refresh Phaser scale cleanly on mobile orientation changes or PAD dock toggle
+// Refresh Phaser scale cleanly on mobile orientation changes, fullscreen, or PAD dock toggle
 const refreshScale = () => {
   requestAnimationFrame(() => game.scale.refresh());
 };
 window.addEventListener("resize", refreshScale);
 window.addEventListener("orientationchange", () => setTimeout(refreshScale, 150));
 document.getElementById("btn-touch-toggle")?.addEventListener("click", () => setTimeout(refreshScale, 50));
+
+// Fullscreen toggle button (targets #game-wrapper so canvas + touch pad stay in fullscreen)
+const fsBtn = document.getElementById("btn-fullscreen") as HTMLButtonElement | null;
+const fsTarget = document.getElementById("game-wrapper") as
+  | (HTMLElement & { webkitRequestFullscreen?: () => Promise<void> | void })
+  | null;
+const docFs = document as Document & {
+  webkitFullscreenElement?: Element | null;
+  webkitExitFullscreen?: () => Promise<void> | void;
+};
+
+const isFullscreen = () => Boolean(document.fullscreenElement || docFs.webkitFullscreenElement);
+
+const syncFullscreenBtn = () => {
+  if (!fsBtn) return;
+  const active = isFullscreen();
+  fsBtn.textContent = active ? "✕ SALIR" : "⛶ FULL";
+  fsBtn.title = active ? "Salir de pantalla completa" : "Pantalla completa";
+  setTimeout(refreshScale, 80);
+};
+
+if (fsBtn && fsTarget) {
+  const supported = Boolean(fsTarget.requestFullscreen || fsTarget.webkitRequestFullscreen);
+  if (!supported) {
+    fsBtn.style.display = "none";
+  } else {
+    fsBtn.addEventListener("click", async () => {
+      try {
+        if (isFullscreen()) {
+          if (document.exitFullscreen) await document.exitFullscreen();
+          else if (docFs.webkitExitFullscreen) await docFs.webkitExitFullscreen();
+        } else {
+          if (fsTarget.requestFullscreen) await fsTarget.requestFullscreen();
+          else if (fsTarget.webkitRequestFullscreen) await fsTarget.webkitRequestFullscreen();
+        }
+      } catch {
+        // Ignore gesture/permission rejections cleanly
+      } finally {
+        syncFullscreenBtn();
+      }
+    });
+    document.addEventListener("fullscreenchange", syncFullscreenBtn);
+    document.addEventListener("webkitfullscreenchange", syncFullscreenBtn);
+  }
+}

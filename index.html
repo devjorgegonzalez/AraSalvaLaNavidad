@@ -44,6 +44,13 @@
         background: radial-gradient(circle at center, #182236 0%, #070a10 100%);
         padding-bottom: env(safe-area-inset-bottom, 0px);
       }
+      #game-wrapper:fullscreen,
+      #game-wrapper:-webkit-full-screen {
+        width: 100vw;
+        height: 100vh;
+        height: 100dvh;
+        background: #070a10;
+      }
       #game-container {
         position: relative;
         flex: 1 1 auto;
@@ -191,7 +198,14 @@
 
       /* PORTRAIT MODE (Handheld Console Dock BELOW the screen — ZERO overlap!) */
       @media (orientation: portrait) {
-        #game-container {
+        #game-wrapper:fullscreen,
+      #game-wrapper:-webkit-full-screen {
+        width: 100vw;
+        height: 100vh;
+        height: 100dvh;
+        background: #070a10;
+      }
+      #game-container {
           padding-top: calc(44px + env(safe-area-inset-top, 0px));
           align-items: center;
         }
@@ -261,6 +275,7 @@
       <div id="mobile-top-bar">
         <button id="btn-mute" class="mini-ui-btn" title="Silenciar / Activar Audio">🔊 SFX</button>
         <button id="btn-touch-toggle" class="mini-ui-btn" title="Mostrar / ocultar controles táctiles">🎮 PAD</button>
+        <button id="btn-fullscreen" class="mini-ui-btn" title="Pantalla completa">⛶ FULL</button>
       </div>
       <div id="game-container"></div>
       <div id="touch-controls">
